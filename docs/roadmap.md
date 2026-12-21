@@ -48,85 +48,85 @@ in the README. A missing or unreported GitHub check is not a passing check.
     and duplicate records with non-zero exit status.
   - No source content is acquired or ingested until an exact edition and
     applicable rights are verified; source files remain outside Git.
-  - Corpus processing, OCR, chunking, and embeddings are not implemented.
+  - At Phase 1 completion, corpus processing, OCR, chunking, and embeddings
+    were not implemented.
 
-## Phase 2 — Document ingestion and metadata
+## Phase 2 — Automated ingestion, chunking, and vector indexing
 
-- **Objective:** Build a reproducible path to extract permitted documents and
-  retain source and location metadata.
-- **Dependencies:** Phase 1.
+- **Objective:** Transform rights-cleared PDFs and UTF-8 text files into
+  reproducible, traceable chunks and a Qdrant vector index.
+- **Dependencies:** Phase 1 complete and explicitly authorized.
 - **Acceptance criteria:**
-  - Ingestion handles the approved input formats and reports unsupported or
-    failed documents explicitly.
-  - Extracted records preserve provenance, language, and page/section
-    references.
-  - Tests use small synthetic or openly licensed fixtures, not restricted books.
+  - Selectable PDF and UTF-8 text extraction reports errors and preserves page
+    locations; scanned-PDF OCR is explicitly unsupported.
+  - Conservative normalization preserves Arabic diacritics, punctuation,
+    paragraph boundaries, and a raw extraction audit record.
+  - Deterministic chunking preserves source/document identity, chapter and
+    page locations, ordering, and stable identifiers.
+  - Embeddings are produced by configurable BAAI/bge-m3 only when explicitly
+    requested; ordinary tests do not load or download model weights.
+  - Local/remote Qdrant indexing supports stable upserts, payload filtering,
+    retrieval, and inspection without an external server in tests.
+  - Pipeline restartability and end-to-end traceability are tested with
+    synthetic fixtures and mocked embeddings.
+  - Unauthorized books and generated datasets remain outside Git.
 
-## Phase 3 — Chunking and corpus preparation
-
-- **Objective:** Produce appropriately sized, traceable text chunks for
-  retrieval.
-- **Dependencies:** Phase 2.
-- **Acceptance criteria:**
-  - Chunking preserves source identifiers and source locations.
-  - Arabic and French text are not corrupted by normalization.
-  - Chunk output is deterministic and validated on small fixtures.
-
-## Phase 4 — Embeddings and vector index
-
-- **Objective:** Generate embeddings and construct a replaceable retrieval
-  index using Colab for resource-intensive work.
-- **Dependencies:** Phase 3.
-- **Acceptance criteria:**
-  - Embedding/index configuration and provenance are recorded.
-  - Index artifacts are stored outside Git, with a reproducible export/import
-    procedure.
-  - A small evaluation fixture verifies indexing and retrieval.
-
-## Phase 5 — Retrieval evaluation
+## Phase 3 — Retrieval evaluation
 
 - **Objective:** Measure retrieval quality for representative Arabic and French
   Seerah questions.
-- **Dependencies:** Phase 4.
+- **Dependencies:** Phase 2.
 - **Acceptance criteria:**
   - Evaluation data has source-grounded expected evidence.
   - Retrieval metrics and known limitations are documented.
   - No unsupported quality claims are made from unmeasured results.
 
-## Phase 6 — Grounded answer generation
+## Phase 4 — Grounded answer generation
 
 - **Objective:** Generate answers from retrieved evidence with explicit,
   inspectable citations and careful treatment of disputed narrations.
-- **Dependencies:** Phase 5.
+- **Dependencies:** Phase 3.
 - **Acceptance criteria:**
   - Answers cite traceable source passages and locations.
   - Insufficient evidence is surfaced rather than invented.
   - Citation correctness and faithfulness are evaluated on a small test set.
 
-## Phase 7 — Backend API
+## Phase 5 — Backend API
 
 - **Objective:** Expose validated retrieval and generation workflows through a
   documented API.
-- **Dependencies:** Phase 6.
+- **Dependencies:** Phase 4.
 - **Acceptance criteria:**
   - Request/response contracts, errors, configuration, and health behavior are
     tested and documented.
   - Security controls and secret handling are reviewed.
 
-## Phase 8 — Web interface
+## Phase 6 — Web interface
 
 - **Objective:** Deliver a usable Arabic/French interface for questions,
   citations, and educational content generation.
-- **Dependencies:** Phase 7.
+- **Dependencies:** Phase 5.
 - **Acceptance criteria:**
   - Core user flows work accessibly in both supported languages.
   - Citations can be inspected and interface behavior is tested.
 
-## Phase 9 — Hardening and release
+## Phase 7 — Educational content generation
+
+- **Objective:** Support grounded educational summaries and social-media
+  scripts based on retrieved Seerah evidence.
+- **Dependencies:** Phase 4.
+- **Acceptance criteria:**
+  - Generated content retains traceable citations and distinguishes quotations,
+    translations, paraphrases, and model-generated explanations.
+  - Disputed narrations and insufficient evidence are surfaced for review.
+  - Arabic/French output quality and source fidelity are evaluated before
+    publishing workflows are offered.
+
+## Phase 8 — Hardening and release
 
 - **Objective:** Validate the integrated system, operational guidance, and
   release readiness.
-- **Dependencies:** Phase 8.
+- **Dependencies:** Phases 5, 6, and 7.
 - **Acceptance criteria:**
   - Automated checks, documentation, deployment configuration, and data
     governance are reviewed.

@@ -50,17 +50,35 @@ class ScaffoldTests(unittest.TestCase):
         self.assertEqual(project["project"]["name"], "seerah-rag")
         self.assertEqual(
             project["project"]["dependencies"],
-            ["jsonschema>=4.18,<5", "PyYAML>=6,<7"],
+            [
+                "jsonschema>=4.18,<5",
+                "PyYAML>=6,<7",
+                "pypdf>=5,<7",
+                "qdrant-client>=1.12,<2",
+            ],
         )
 
-    def test_notebooks_are_valid_empty_templates(self) -> None:
+    def test_notebooks_are_valid_and_phase2_examples_compile(self) -> None:
         notebooks = sorted((ROOT / "notebooks").glob("*.ipynb"))
         self.assertEqual(len(notebooks), 7)
+        phase2_notebooks = {
+            "01_document_ingestion.ipynb",
+            "02_chunking.ipynb",
+            "03_embeddings.ipynb",
+            "04_vector_index.ipynb",
+        }
         for notebook in notebooks:
             with self.subTest(notebook=notebook.name):
                 content = json.loads(notebook.read_text(encoding="utf-8"))
                 self.assertEqual(content["nbformat"], 4)
                 self.assertIsInstance(content["cells"], list)
+                code_cells = [
+                    cell for cell in content["cells"] if cell["cell_type"] == "code"
+                ]
+                if notebook.name in phase2_notebooks:
+                    self.assertTrue(code_cells)
+                for cell in code_cells:
+                    compile("".join(cell["source"]), str(notebook), "exec")
 
     def test_placeholder_scripts_are_valid_python(self) -> None:
         for script in (ROOT / "scripts").glob("*.py"):

@@ -103,9 +103,9 @@ All development phases MUST follow this workflow.
 1. Fetch the latest GitHub state:
    `git fetch --all --prune`
 2. Verify that the previous phase has an associated Pull Request.
-3. Verify that the previous phase Pull Request is MERGED into `main`.
-4. Verify that the merge commit exists in the current `main` history.
-5. Switch to `main` and pull the latest changes.
+3. Verify that the previous phase Pull Request is MERGED into `master`.
+4. Verify that the merge commit exists in the current `master` history.
+5. Switch to `master` and pull the latest changes.
 6. Verify that the working tree is clean.
 7. Run the complete existing test suite.
 8. Verify that all previous phase acceptance criteria remain satisfied.
@@ -130,18 +130,17 @@ Naming convention:
 
 - `phase0/repository-initialization`
 - `phase1/sources-data-preparation`
-- `phase2/document-ingestion`
-- `phase3/rag-retrieval`
-- `phase4/llm-integration`
+- `phase2/ingestion-chunking-vector-index`
+- `phase3/retrieval-evaluation`
+- `phase4/grounded-generation`
 - `phase5/backend-api`
 - `phase6/frontend`
 - `phase7/content-generation`
-- `phase8/evaluation`
-- `phase9/deployment`
+- `phase8/hardening-release`
 
-Create each new phase branch from the latest `main`.
+Create each new phase branch from the latest `master`.
 
-Never implement a new phase directly on `main`.
+Never implement a new phase directly on `master`.
 
 ### C. End of Each Phase — Verification
 
@@ -164,7 +163,7 @@ When all checks pass:
 
 1. Commit the phase changes using Conventional Commits.
 2. Push the phase branch to GitHub.
-3. Create a Pull Request targeting `main`.
+3. Create a Pull Request targeting `master`.
 4. Use a descriptive PR title:
    `Phase N: <phase description>`
 5. Include in the PR description:
@@ -182,7 +181,7 @@ Do not create duplicate Pull Requests if one already exists.
 
 After creating the PR:
 
-1. Verify the PR targets the correct base branch (`main`).
+1. Verify the PR targets the correct base branch (`master`).
 2. Verify all GitHub Actions / CI checks have completed successfully.
 3. Verify that the PR has no merge conflicts.
 4. Inspect the complete PR diff.
@@ -194,11 +193,11 @@ If any check fails, or the PR has unresolved conflicts:
 - Report the exact problem and wait for authorization or corrections.
 
 If ALL checks pass:
-- Merge the PR into `main` using Squash and Merge when available.
+- Merge the PR into `master` using Squash and Merge when available.
 - Verify that the PR status is MERGED.
 - Fetch the latest remote changes.
-- Verify that local `main` points to the merged commit.
-- Run the test suite again on the updated `main`.
+- Verify that local `master` points to the merged commit.
+- Run the test suite again on the updated `master`.
 - Delete the remote phase branch only after successful merge and post-merge verification.
 - Report the PR URL, merge commit hash, and final test results.
 

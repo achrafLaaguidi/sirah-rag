@@ -13,16 +13,25 @@ clear, traceable citations.
 - Generate educational summaries and scripts for social media.
 - Keep source provenance, copyright, and disputed narrations visible.
 
+## Implemented in Phase 2
+
+- Rights-gated extraction of selectable PDF and UTF-8 TXT documents.
+- Conservative text normalization and deterministic, traceable chunking.
+- Optional BAAI/bge-m3 dense embeddings and local/remote Qdrant indexing.
+- Synthetic Colab notebook examples for ingestion, chunking, embeddings, and
+  vector storage.
+
 ## Planned features
 
-- Document ingestion, metadata, chunking, and citation-preserving retrieval.
+- Citation-preserving retrieval evaluation and grounded answer generation.
 - A backend API and a web interface.
-- Evaluation of retrieval and answer quality.
-- Colab notebooks for computationally intensive work, with Google Drive for
-  persistent documents, datasets, and generated artifacts.
+- Arabic/French educational summaries and social-media content workflows.
+- Google Drive integration for durable corpus and generated-artifact storage.
 
-These are project goals, not features implemented in the current repository.
-The RAG pipeline, API, and frontend have not been implemented.
+The source catalog is still not a verified or complete corpus. Phase 2 now
+provides a rights-gated extraction, cleaning, chunking, embedding, and vector
+indexing pipeline. Answer generation, API, and frontend features have not been
+implemented.
 
 ## Initial stack
 
@@ -38,7 +47,8 @@ developer machine.
 
 ## Repository map
 
-- `backend/` — planned API, services, schemas, retrieval, and generation code.
+- `backend/` — ingestion and vector-store services; API and answer generation
+  remain planned.
 - `data/sources/source_catalog.yaml` — initial candidate-source catalog;
   bibliographic identity and rights remain unverified.
 - `data/schemas/` — source, document, and future chunk metadata schemas.
@@ -52,17 +62,18 @@ developer machine.
 
 Work proceeds one phase at a time. See [docs/roadmap.md](docs/roadmap.md) for
 objectives, dependencies, and acceptance criteria. Phase 0 initialized the
-repository; Phase 1 establishes source metadata only. Phase 2 must not begin
-without explicit authorization.
+repository, Phase 1 established source metadata, and Phase 2 implements the
+ingestion-to-index pipeline.
 
 ## Setup
 
-Phase 1 adds source metadata and validation utilities. No books have been
-acquired or ingested, and no application server or frontend is available yet.
+The pipeline accepts only documents whose usage rights are explicitly
+verified in both the source catalog and document metadata. No books are
+included in Git, and no application server or frontend is available.
 
 1. Clone the repository.
 2. Create and activate a Python virtual environment using your preferred tool.
-3. Install the lightweight project dependencies:
+3. Install lightweight extraction and local-Qdrant dependencies:
 
    ```sh
    python3 -m pip install -r requirements.txt
@@ -76,6 +87,26 @@ acquired or ingested, and no application server or frontend is available yet.
    Validate a JSON metadata record with
    `python3 scripts/validate_metadata.py --type source path/to/record.json`
    (replace `source` with `document` or `chunk` as appropriate).
+7. For permitted PDF/TXT processing, create a document metadata JSON record
+   matching `data/schemas/document.schema.json` and run:
+
+   ```sh
+   python3 scripts/run_ingestion_pipeline.py \
+     --input data/raw/permitted-document.pdf \
+     --metadata data/raw/permitted-document.json
+   ```
+
+   The command requires verified rights metadata. BGE-M3 weights load only
+   when embeddings are requested; install `.[embeddings]` and run heavy
+   embedding work in Google Colab. Configure paths and Qdrant connection using
+   `SEERAH_DATA_DIR`, `SOURCE_CATALOG_PATH`, `PROCESSED_DATA_DIR`,
+   `CHUNKS_DATA_DIR`, `QDRANT_PATH`, `QDRANT_URL`, `QDRANT_API_KEY`,
+   `QDRANT_COLLECTION`, `EMBEDDING_MODEL`, `EMBEDDING_DEVICE`, and
+   `EMBEDDING_BATCH_SIZE`. Do not commit raw or generated data.
+
+See [docs/ingestion-pipeline.md](docs/ingestion-pipeline.md),
+[docs/chunking-strategy.md](docs/chunking-strategy.md), and
+[docs/vector-database.md](docs/vector-database.md) for behavior and limitations.
 
 ## Continuous integration
 

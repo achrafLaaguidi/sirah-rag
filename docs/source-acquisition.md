@@ -37,7 +37,7 @@ source review date; use `unknown` until one is recorded. Do not use a search
 result or a catalog aggregator as rights clearance. `copyright_status` and
 `verification_status` must say what is known, not what is hoped to be true.
 
-## Scans and OCR
+## Scans, extraction, and OCR
 
 - Keep lawfully obtained scans outside Git, in an access-controlled local
   location or (when later configured) Google Drive.
@@ -46,18 +46,22 @@ result or a catalog aggregator as rights clearance. `copyright_status` and
 - OCR output is a derivative, not a substitute for the scan or its page
   references. Preserve page-level alignment and record OCR tool/version,
   language settings, and human correction status.
-- Do not perform OCR in Phase 1. Future ingestion work must define a review
-  process for Arabic text, diacritics, names, dates, and right-to-left layout.
+- The Phase 2 extractor supports PDFs with selectable text and UTF-8 TXT files.
+  It rejects scanned/image-only PDFs; OCR is not implemented.
+- Extracted text is stored separately from source files and retains PDF page
+  numbers. Preserve the unmodified extraction output for audit and apply only
+  conservative Unicode/whitespace normalization to the processed copy.
+- Any future OCR implementation must define a review process for Arabic text,
+  diacritics, names, dates, and right-to-left layout before use.
 
 ## Provenance and storage
 
 Git may contain the catalog, schemas, code, documentation, and small synthetic
 test fixtures. Do not put PDFs, EPUBs, scans, OCR text, full book transcriptions,
 large datasets, embeddings, or restricted derivatives in GitHub. Keep source
-files and generated corpus artifacts outside the repository; use Google Drive
-only in a later, explicitly configured workflow with access controls and
-backups. Retain source IDs and edition/location references in every future
-derived record.
+files and generated corpus artifacts outside tracked repository content; use
+Google Drive for large Colab workflows with access controls and backups. Retain
+source IDs and edition/location references in every derived record.
 
 ## Conflicting reports and narration assessment
 

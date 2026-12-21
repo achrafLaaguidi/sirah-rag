@@ -1,3 +1,5 @@
-# Lightweight validation dependencies for source catalogs and metadata.
+# Lightweight extraction, local Qdrant, and metadata validation dependencies.
 jsonschema>=4.18,<5
 PyYAML>=6,<7
+pypdf>=5,<7
+qdrant-client>=1.12,<2
