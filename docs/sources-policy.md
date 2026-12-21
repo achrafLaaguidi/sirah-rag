@@ -1,5 +1,39 @@
 # Sources and citation policy
 
+## Source classification
+
+The catalog uses these source planning categories:
+
+- **Classical Seerah:** works primarily focused on the Prophet's life and
+  biography.
+- **Hadith collections:** collections containing reports relevant to Seerah;
+  cite individual reports and identifiers rather than treating a collection
+  label as a historical conclusion.
+- **Classical Islamic history:** historical and biographical compilations that
+  include Seerah material.
+- **Scholarly studies:** modern academic research and reference works.
+- **Modern research and educational references:** contemporary research or
+  educational material, assessed for authorship, methodology, and rights.
+
+The initial catalog contains eight classical candidates in the first three
+categories. The latter categories are defined for future source review and do
+not yet contain approved candidates.
+
+## Bibliographic metadata and verification
+
+Each source record includes a stable `source_id`, Arabic and original title
+fields, author, optional Hijri death year, source type, language, edition,
+publisher, publication year, volume count, reliability notes, copyright status,
+reference URL, access date, and verification status. Unknown facts are explicitly
+marked `unknown`; unverified claims must not be presented as confirmed.
+
+Prefer primary publisher or established library catalog records for editions.
+Record which fact each catalog lookup supports and distinguish it from
+independent verification. Aggregator discovery records may help locate a work,
+but do not establish an authoritative edition, rights, or authenticity. The
+current catalog includes limited discovery leads; every record remains marked
+`not_verified` pending a source-by-source review.
+
 ## Trusted source selection
 
 - Prefer identifiable primary sources and reputable scholarly editions,
@@ -37,6 +71,12 @@
   verified; retain evidence of the applicable terms.
 - Where a source cannot be redistributed, document its metadata and permitted
   workflow without publishing its contents.
+- Treat the underlying historical work and the modern edition, translation,
+  commentary, scan, and digital copy as separate rights questions.
+- Store source files outside Git in an access-controlled location; any future
+  Drive workflow must define access controls and backups.
+- See `docs/source-acquisition.md` for acquisition, scan/OCR, and provenance
+  procedures. Phase 1 performs no downloads, extraction, or OCR.
 
 ## Disputed or uncertain narrations
 
@@ -55,3 +95,7 @@
 - Corrected or superseded source records should retain an audit trail.
 - Escalate unclear rights, provenance, attribution, or scholarly questions for
   human review rather than silently making assumptions.
+- Before future ingestion, verify an exact edition, permissions for the
+  intended use, source origin, and stable page/section locators. Carry those
+  facts into document and chunk metadata and validate records against the
+  schemas under `data/schemas/`.

@@ -33,6 +33,8 @@ htmlcov/
 Thumbs.db
 
 # Local data, documents, generated corpora, and large artifacts
+data/sources/*
+!data/sources/source_catalog.yaml
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*

@@ -1,1 +1,3 @@
-# Runtime dependencies will be added only when an implementation phase needs them.
+# Lightweight validation dependencies for source catalogs and metadata.
+jsonschema>=4.18,<5
+PyYAML>=6,<7

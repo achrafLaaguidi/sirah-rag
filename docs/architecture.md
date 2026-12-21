@@ -2,15 +2,18 @@
 
 ## Status
 
-This document describes the intended high-level design. Phase 0 creates
-structure and documentation only: there is no running application, API,
-retrieval pipeline, model integration, or frontend feature yet.
+This document describes the intended high-level design. Phases 0 and 1 provide
+repository scaffolding, source metadata schemas, a candidate catalog, and
+lightweight validation only. No source documents have been acquired or
+processed. There is no running application, API, retrieval pipeline, model
+integration, or frontend feature yet.
 
 ## Logical components
 
-1. **Source catalog and ingestion** — register permitted documents and their
-   bibliographic metadata, provenance, language, and rights; extract text while
-   preserving page or section references.
+1. **Source catalog and ingestion** — register candidate sources using
+   `data/schemas/source.schema.json`; clear rights before acquisition, then
+   retain edition metadata, provenance, language, and location through future
+   extraction using `data/schemas/document.schema.json`.
 2. **Processing and chunking** — normalize extracted text conservatively and
    create bounded passages without losing source-location metadata.
 3. **Indexing and retrieval** — create embeddings and a vector index in a
@@ -34,6 +37,11 @@ evidence -> generated response with citations -> evaluation and user review.
 Every transformation should preserve a link back to its original source and
 location. Disputed or uncertain narrations must not be silently presented as
 unqualified fact.
+
+The source catalog currently includes eight candidate classical works. Its
+unknown and unverified fields are deliberate; a catalog record is not a rights
+decision, acquisition record, or authenticity judgment. See
+`docs/source-acquisition.md` before acquiring any source.
 
 ## Deployment and compute boundaries
 

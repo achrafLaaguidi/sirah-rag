@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sirah-rag:schema:source:v1",
+  "title": "Seerah source metadata",
+  "description": "Metadata for a bibliographic source; unknown values must be explicit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_id",
+    "title_ar",
+    "title_original",
+    "author",
+    "death_year_hijri",
+    "source_type",
+    "language",
+    "edition",
+    "publisher",
+    "publication_year",
+    "volume_count",
+    "reliability_notes",
+    "copyright_status",
+    "source_url",
+    "access_date",
+    "verification_status"
+  ],
+  "properties": {
+    "source_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+    },
+    "title_ar": {"$ref": "#/$defs/knownText"},
+    "title_original": {"$ref": "#/$defs/unknownableText"},
+    "author": {"$ref": "#/$defs/knownText"},
+    "death_year_hijri": {
+      "oneOf": [
+        {"type": "integer", "minimum": 1},
+        {"$ref": "#/$defs/unknownMarker"}
+      ]
+    },
+    "source_type": {
+      "enum": [
+        "classical_seerah",
+        "hadith_collections",
+        "classical_islamic_history",
+        "scholarly_studies",
+        "modern_research_educational_references"
+      ]
+    },
+    "language": {"$ref": "#/$defs/knownText"},
+    "edition": {"$ref": "#/$defs/unknownableText"},
+    "publisher": {"$ref": "#/$defs/unknownableText"},
+    "publication_year": {
+      "oneOf": [
+        {"type": "integer", "minimum": 1},
+        {"$ref": "#/$defs/unknownMarker"}
+      ]
+    },
+    "volume_count": {
+      "oneOf": [
+        {"type": "integer", "minimum": 1},
+        {"$ref": "#/$defs/unknownMarker"}
+      ]
+    },
+    "reliability_notes": {"$ref": "#/$defs/knownText"},
+    "copyright_status": {"$ref": "#/$defs/unknownableText"},
+    "source_url": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[A-Za-z0-9.-]+(?::[0-9]+)?(?:[/?#]|$)"
+        },
+        {"$ref": "#/$defs/unknownMarker"}
+      ]
+    },
+    "access_date": {
+      "oneOf": [
+        {"type": "string", "format": "date"},
+        {"$ref": "#/$defs/unknownMarker"}
+      ]
+    },
+    "verification_status": {
+      "enum": [
+        "not_verified",
+        "partially_verified",
+        "bibliographic_identity_verified",
+        "edition_verified",
+        "rights_verified"
+      ]
+    }
+  },
+  "$defs": {
+    "unknownMarker": {
+      "type": "string",
+      "enum": ["unknown", "not_verified"]
+    },
+    "knownText": {
+      "type": "string",
+      "minLength": 1,
+      "not": {"$ref": "#/$defs/unknownMarker"}
+    },
+    "unknownableText": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
