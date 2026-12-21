@@ -5,6 +5,16 @@ after its prerequisites and acceptance criteria are verified and the user
 explicitly authorizes that phase. Do not start a later phase automatically.
 Keep local work lightweight; use Colab and Drive for heavy processing.
 
+## CI automation status
+
+The initial GitHub Actions workflow is introduced by a dedicated pull request.
+It becomes operational on `master` only after that workflow is merged. It is
+intended to run for pull requests targeting `master`, pushes to `master`, and
+manual dispatches. Checks include root requirements installation, the test
+suite, source catalog validation when its validator exists, Python compilation,
+schema/metadata tests, and diff whitespace. Local equivalents are documented
+in the README. A missing or unreported GitHub check is not a passing check.
+
 ## Phase 0 — Repository initialization and project structure
 
 - **Objective:** Establish lightweight repository structure, initial

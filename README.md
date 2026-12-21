@@ -77,6 +77,28 @@ acquired or ingested, and no application server or frontend is available yet.
    `python3 scripts/validate_metadata.py --type source path/to/record.json`
    (replace `source` with `document` or `chunk` as appropriate).
 
+## Continuous integration
+
+The GitHub Actions workflow runs for pull requests targeting `master`, pushes
+to `master`, and manual dispatches. It installs the root requirements, runs
+`make test`, validates the source catalog when its validator is present,
+compiles Python sources, exercises schema and metadata tests, and checks
+patch whitespace. A failed step identifies the check to reproduce and fix;
+inspect its logs in the pull request's **Checks** tab.
+
+Run the same checks locally:
+
+```sh
+python3 -m pip install -r requirements.txt
+make test
+python3 -m compileall -q backend scripts
+git diff --check
+```
+
+When `scripts/validate_source_catalog.py` is available, also run
+`python3 scripts/validate_source_catalog.py`. Schema and metadata validation
+are covered by the tests.
+
 ## License and sources
 
 No books, datasets, model weights, or copyrighted source content are included.
