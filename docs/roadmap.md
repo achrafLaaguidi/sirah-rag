@@ -34,15 +34,21 @@ in the README. A missing or unreported GitHub check is not a passing check.
 
 ## Phase 1 — Source policy operationalization and corpus planning
 
-- **Objective:** Define an auditable source catalog format and select an initial
-  set of usable Seerah sources without bulk-ingesting or redistributing
-  restricted content.
+- **Objective:** Establish an auditable source candidate catalog, classification
+  system, metadata schemas, validation utilities, and lawful acquisition
+  procedure without downloading or processing book content.
 - **Dependencies:** Phase 0 complete and explicitly authorized.
 - **Acceptance criteria:**
-  - Source metadata fields and provenance workflow are documented.
-  - Initial candidate sources have documented rights/usage status and language.
-  - No source is ingested unless its rights permit the intended use.
-  - A small, reviewable corpus plan is approved before processing.
+  - All five source categories and required bibliographic fields are defined.
+  - The initial eight requested classical works are cataloged as candidates;
+    unknown details and unverified bibliography/rights are explicit.
+  - Source, document, and future chunk schemas preserve identity, edition,
+    provenance, and source-location information.
+  - Catalog and JSON metadata validators reject malformed, incomplete, invalid,
+    and duplicate records with non-zero exit status.
+  - No source content is acquired or ingested until an exact edition and
+    applicable rights are verified; source files remain outside Git.
+  - Corpus processing, OCR, chunking, and embeddings are not implemented.
 
 ## Phase 2 — Document ingestion and metadata
 

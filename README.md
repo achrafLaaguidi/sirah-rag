@@ -39,26 +39,30 @@ developer machine.
 ## Repository map
 
 - `backend/` — planned API, services, schemas, retrieval, and generation code.
-- `data/` — directory placeholders; large/private corpus files are not tracked.
+- `data/sources/source_catalog.yaml` — initial candidate-source catalog;
+  bibliographic identity and rights remain unverified.
+- `data/schemas/` — source, document, and future chunk metadata schemas.
+- `data/` — source documents and derived corpus data are not tracked.
 - `docs/` — architecture, roadmap, and source-use policy.
 - `notebooks/` — staged Colab-oriented workflows.
-- `scripts/` — future corpus preparation/export utilities.
+- `scripts/` — metadata validation and future data utilities.
 - `frontend/` — planned web client.
 
 ## Development roadmap
 
 Work proceeds one phase at a time. See [docs/roadmap.md](docs/roadmap.md) for
-objectives, dependencies, and acceptance criteria. Phase 0 initializes the
-repository only; Phase 1 must not begin without explicit authorization.
+objectives, dependencies, and acceptance criteria. Phase 0 initialized the
+repository; Phase 1 establishes source metadata only. Phase 2 must not begin
+without explicit authorization.
 
 ## Setup
 
-This phase adds repository scaffolding only. No application server or frontend
-is available yet.
+Phase 1 adds source metadata and validation utilities. No books have been
+acquired or ingested, and no application server or frontend is available yet.
 
 1. Clone the repository.
 2. Create and activate a Python virtual environment using your preferred tool.
-3. Install dependencies only when a later phase adds them:
+3. Install the lightweight project dependencies:
 
    ```sh
    python3 -m pip install -r requirements.txt
@@ -68,6 +72,10 @@ is available yet.
    commit `.env` or real credentials.
 5. Use Google Colab and Google Drive for future heavy computation and corpus
    persistence.
+6. Validate the candidate catalog with `python3 scripts/validate_source_catalog.py`.
+   Validate a JSON metadata record with
+   `python3 scripts/validate_metadata.py --type source path/to/record.json`
+   (replace `source` with `document` or `chunk` as appropriate).
 
 ## Continuous integration
 
@@ -95,4 +103,6 @@ are covered by the tests.
 
 No books, datasets, model weights, or copyrighted source content are included.
 Before adding sources, follow [docs/sources-policy.md](docs/sources-policy.md)
-and record provenance and applicable usage rights.
+and [docs/source-acquisition.md](docs/source-acquisition.md), and record
+provenance and applicable usage rights. The initial catalog is a research
+starting point, not a fully verified or complete corpus.

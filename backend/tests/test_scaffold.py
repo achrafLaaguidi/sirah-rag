@@ -48,7 +48,10 @@ class ScaffoldTests(unittest.TestCase):
         with (ROOT / "pyproject.toml").open("rb") as config:
             project = tomllib.load(config)
         self.assertEqual(project["project"]["name"], "seerah-rag")
-        self.assertEqual(project["project"]["dependencies"], [])
+        self.assertEqual(
+            project["project"]["dependencies"],
+            ["jsonschema>=4.18,<5", "PyYAML>=6,<7"],
+        )
 
     def test_notebooks_are_valid_empty_templates(self) -> None:
         notebooks = sorted((ROOT / "notebooks").glob("*.ipynb"))
