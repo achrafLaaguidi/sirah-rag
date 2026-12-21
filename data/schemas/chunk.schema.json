@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sirah-rag:schema:chunk:v1",
+  "title": "Seerah RAG chunk metadata",
+  "description": "Metadata shape for future retrieval units; this phase creates no chunks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "chunk_id",
+    "source_id",
+    "document_id",
+    "book_title",
+    "author",
+    "volume",
+    "page_start",
+    "page_end",
+    "chapter_or_section",
+    "original_arabic_text",
+    "language",
+    "text_provenance",
+    "verification_notes"
+  ],
+  "properties": {
+    "chunk_id": {"type": "string", "minLength": 1},
+    "source_id": {"type": "string", "minLength": 1},
+    "document_id": {"type": "string", "minLength": 1},
+    "book_title": {"type": "string", "minLength": 1},
+    "author": {"type": "string", "minLength": 1},
+    "volume": {
+      "oneOf": [
+        {"type": "integer", "minimum": 1},
+        {"type": "string", "enum": ["unknown", "not_verified"]}
+      ]
+    },
+    "page_start": {
+      "oneOf": [
+        {"type": "integer", "minimum": 1},
+        {"type": "string", "enum": ["unknown", "not_verified"]}
+      ]
+    },
+    "page_end": {
+      "oneOf": [
+        {"type": "integer", "minimum": 1},
+        {"type": "string", "enum": ["unknown", "not_verified"]}
+      ]
+    },
+    "chapter_or_section": {"type": "string", "minLength": 1},
+    "original_arabic_text": {"type": "string", "minLength": 1},
+    "language": {"type": "string", "minLength": 1},
+    "text_provenance": {
+      "type": "object",
+      "required": ["origin", "document_location", "method"],
+      "additionalProperties": false,
+      "properties": {
+        "origin": {"type": "string", "minLength": 1},
+        "document_location": {"type": "string", "minLength": 1},
+        "method": {"type": "string", "minLength": 1}
+      }
+    },
+    "verification_notes": {"type": "string", "minLength": 1}
+  }
+}

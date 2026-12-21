@@ -1,0 +1,172 @@
+catalog_version: 1
+source_type_definitions:
+  classical_seerah: Classical works focused on the Prophet's life and biography.
+  hadith_collections: Hadith compilations containing material relevant to Seerah.
+  classical_islamic_history: Classical historical compilations that include Seerah material.
+  scholarly_studies: Modern scholarly studies and academic references.
+  modern_research_educational_references: Modern research and educational references.
+sources:
+  - source_id: ibn_hisham_sirah
+    title_ar: سيرة ابن هشام
+    title_original: سيرة ابن هشام
+    author: Ibn Hisham
+    death_year_hijri: unknown
+    source_type: classical_seerah
+    language: ar
+    edition: unknown
+    publisher: unknown
+    publication_year: unknown
+    volume_count: unknown
+    reliability_notes: >-
+      Candidate biographical compilation. Individual reports, wording, and
+      attributions require source-level and narration-level review; inclusion
+      does not certify authenticity.
+    copyright_status: not_verified
+    source_url: unknown
+    access_date: unknown
+    verification_status: not_verified
+
+  - source_id: ibn_sad_tabaqat
+    title_ar: الطبقات الكبرى
+    title_original: الطبقات الكبرى
+    author: Ibn Sa'd
+    death_year_hijri: unknown
+    source_type: classical_islamic_history
+    language: ar
+    edition: unknown
+    publisher: unknown
+    publication_year: unknown
+    volume_count: unknown
+    reliability_notes: >-
+      Biographical and historical compilation with material relevant to the
+      Prophet's life. Check the cited report and transmission individually;
+      the catalog makes no blanket authenticity judgment.
+    copyright_status: not_verified
+    source_url: unknown
+    access_date: unknown
+    verification_status: not_verified
+
+  - source_id: al_tabari_history
+    title_ar: تاريخ الطبري
+    title_original: تاريخ الطبري
+    author: al-Tabari
+    death_year_hijri: unknown
+    source_type: classical_islamic_history
+    language: ar
+    edition: unknown
+    publisher: unknown
+    publication_year: unknown
+    volume_count: unknown
+    reliability_notes: >-
+      Historical compilation that transmits reports with differing chains and
+      content. Evaluate each report and its attribution; transmission in the
+      work is not itself an authenticity judgment.
+    copyright_status: not_verified
+    source_url: unknown
+    access_date: unknown
+    verification_status: not_verified
+
+  - source_id: ibn_kathir_al_bidaya
+    title_ar: البداية والنهاية
+    title_original: البداية والنهاية
+    author: Ibn Kathir
+    death_year_hijri: unknown
+    source_type: classical_islamic_history
+    language: ar
+    edition: unknown
+    publisher: unknown
+    publication_year: unknown
+    volume_count: unknown
+    reliability_notes: >-
+      A public Open Library discovery record lists a work under this Arabic
+      title and author name (https://openlibrary.org/works/OL34945928W).
+      This is a discovery lead, not an edition or rights verification. Assess
+      individual narrations and their cited evidence separately.
+    copyright_status: not_verified
+    source_url: https://openlibrary.org/works/OL34945928W
+    access_date: "2026-12-21"
+    verification_status: not_verified
+
+  - source_id: ibn_al_qayyim_zad_al_maad
+    title_ar: زاد المعاد
+    title_original: زاد المعاد
+    author: Ibn al-Qayyim
+    death_year_hijri: unknown
+    source_type: classical_seerah
+    language: ar
+    edition: unknown
+    publisher: unknown
+    publication_year: unknown
+    volume_count: unknown
+    reliability_notes: >-
+      Candidate work on Prophetic guidance and biography. Verify the chosen
+      edition and trace individual historical and hadith claims to their
+      referenced evidence; inclusion does not certify every report.
+    copyright_status: not_verified
+    source_url: unknown
+    access_date: unknown
+    verification_status: not_verified
+
+  - source_id: sahih_al_bukhari
+    title_ar: صحيح البخاري
+    title_original: صحيح البخاري
+    author: Muhammad ibn Ismail al-Bukhari
+    death_year_hijri: unknown
+    source_type: hadith_collections
+    language: ar
+    edition: unknown
+    publisher: unknown
+    publication_year: unknown
+    volume_count: unknown
+    reliability_notes: >-
+      Open Library has a discovery record for an Arabic work titled Sahih
+      Bukhari (https://openlibrary.org/works/OL28216360W); it does not verify
+      a particular edition or rights. Cite exact hadith identifiers and assess
+      relevance and context; this catalog entry is not a blanket claim about
+      every historical inference drawn from a report.
+    copyright_status: not_verified
+    source_url: https://openlibrary.org/works/OL28216360W
+    access_date: "2026-12-21"
+    verification_status: not_verified
+
+  - source_id: sahih_muslim
+    title_ar: صحيح مسلم
+    title_original: صحيح مسلم
+    author: Muslim ibn al-Hajjaj al-Qushayri
+    death_year_hijri: unknown
+    source_type: hadith_collections
+    language: ar
+    edition: unknown
+    publisher: unknown
+    publication_year: unknown
+    volume_count: unknown
+    reliability_notes: >-
+      Open Library has a discovery record for an Arabic work with this title
+      (https://openlibrary.org/works/OL44375302W); it does not verify a
+      particular edition or rights. Cite exact hadith identifiers and assess
+      relevance and context; inclusion is not a blanket claim about every
+      historical inference drawn from a report.
+    copyright_status: not_verified
+    source_url: https://openlibrary.org/works/OL44375302W
+    access_date: "2026-12-21"
+    verification_status: not_verified
+
+  - source_id: al_bayhaqi_dalail_al_nubuwwa
+    title_ar: دلائل النبوة
+    title_original: دلائل النبوة
+    author: al-Bayhaqi
+    death_year_hijri: unknown
+    source_type: classical_seerah
+    language: ar
+    edition: unknown
+    publisher: unknown
+    publication_year: unknown
+    volume_count: unknown
+    reliability_notes: >-
+      Candidate work on Prophetic signs and reports. Verify the exact edition,
+      chains, and individual narrations against appropriate hadith scholarship;
+      the title's inclusion does not establish authenticity of every report.
+    copyright_status: not_verified
+    source_url: unknown
+    access_date: unknown
+    verification_status: not_verified

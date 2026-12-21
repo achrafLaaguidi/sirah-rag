@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sirah-rag:schema:document:v1",
+  "title": "Seerah document metadata",
+  "description": "Metadata for a complete source document or a future extracted unit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "document_id",
+    "source_id",
+    "document_type",
+    "title",
+    "language",
+    "edition",
+    "volume",
+    "page_start",
+    "page_end",
+    "chapter_or_section",
+    "source_url",
+    "acquired_at",
+    "copyright_status",
+    "text_provenance",
+    "verification_notes"
+  ],
+  "properties": {
+    "document_id": {"type": "string", "minLength": 1},
+    "source_id": {"type": "string", "minLength": 1},
+    "document_type": {
+      "enum": ["book", "volume", "chapter", "section", "extracted_text"]
+    },
+    "title": {"type": "string", "minLength": 1},
+    "language": {"type": "string", "minLength": 1},
+    "edition": {"type": "string", "minLength": 1},
+    "volume": {
+      "oneOf": [
+        {"type": "integer", "minimum": 1},
+        {"type": "string", "enum": ["unknown", "not_verified"]}
+      ]
+    },
+    "page_start": {
+      "oneOf": [
+        {"type": "integer", "minimum": 1},
+        {"type": "string", "enum": ["unknown", "not_verified"]}
+      ]
+    },
+    "page_end": {
+      "oneOf": [
+        {"type": "integer", "minimum": 1},
+        {"type": "string", "enum": ["unknown", "not_verified"]}
+      ]
+    },
+    "chapter_or_section": {"type": "string", "minLength": 1},
+    "source_url": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[A-Za-z0-9.-]+(?::[0-9]+)?(?:[/?#]|$)"
+        },
+        {"type": "string", "enum": ["unknown", "not_verified"]}
+      ]
+    },
+    "acquired_at": {
+      "oneOf": [
+        {"type": "string", "format": "date"},
+        {"type": "string", "enum": ["unknown", "not_verified", "not_acquired"]}
+      ]
+    },
+    "copyright_status": {"type": "string", "minLength": 1},
+    "text_provenance": {
+      "type": "object",
+      "required": ["origin", "method", "recorded_at"],
+      "additionalProperties": false,
+      "properties": {
+        "origin": {"type": "string", "minLength": 1},
+        "method": {"type": "string", "minLength": 1},
+        "recorded_at": {
+          "oneOf": [
+            {"type": "string", "format": "date"},
+            {"type": "string", "enum": ["unknown", "not_verified"]}
+          ]
+        }
+      }
+    },
+    "verification_notes": {"type": "string", "minLength": 1}
+  }
+}
