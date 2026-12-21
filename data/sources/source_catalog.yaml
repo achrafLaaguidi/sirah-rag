@@ -22,8 +22,8 @@ sources:
       attributions require source-level and narration-level review; inclusion
       does not certify authenticity.
     copyright_status: not_verified
-    source_url: unknown
-    access_date: unknown
+    source_url: https://turath.io/book/23833
+    access_date: "2026-12-21"
     verification_status: not_verified
 
   - source_id: ibn_sad_tabaqat
@@ -42,8 +42,8 @@ sources:
       Prophet's life. Check the cited report and transmission individually;
       the catalog makes no blanket authenticity judgment.
     copyright_status: not_verified
-    source_url: unknown
-    access_date: unknown
+    source_url: https://turath.io/book/146
+    access_date: "2026-12-21"
     verification_status: not_verified
 
   - source_id: al_tabari_history
@@ -62,8 +62,8 @@ sources:
       content. Evaluate each report and its attribution; transmission in the
       work is not itself an authenticity judgment.
     copyright_status: not_verified
-    source_url: unknown
-    access_date: unknown
+    source_url: https://turath.io/book/9783
+    access_date: "2026-12-21"
     verification_status: not_verified
 
   - source_id: ibn_kathir_al_bidaya
@@ -78,12 +78,11 @@ sources:
     publication_year: unknown
     volume_count: unknown
     reliability_notes: >-
-      A public Open Library discovery record lists a work under this Arabic
-      title and author name (https://openlibrary.org/works/OL34945928W).
-      This is a discovery lead, not an edition or rights verification. Assess
-      individual narrations and their cited evidence separately.
+      The Turath entry is a discovery lead for an identified edition, not
+      rights clearance or a narration-authenticity judgment. Assess individual
+      narrations and their cited evidence separately.
     copyright_status: not_verified
-    source_url: https://openlibrary.org/works/OL34945928W
+    source_url: https://turath.io/book/4445
     access_date: "2026-12-21"
     verification_status: not_verified
 
@@ -103,8 +102,8 @@ sources:
       edition and trace individual historical and hadith claims to their
       referenced evidence; inclusion does not certify every report.
     copyright_status: not_verified
-    source_url: unknown
-    access_date: unknown
+    source_url: https://turath.io/book/21713
+    access_date: "2026-12-21"
     verification_status: not_verified
 
   - source_id: sahih_al_bukhari
@@ -119,13 +118,12 @@ sources:
     publication_year: unknown
     volume_count: unknown
     reliability_notes: >-
-      Open Library has a discovery record for an Arabic work titled Sahih
-      Bukhari (https://openlibrary.org/works/OL28216360W); it does not verify
-      a particular edition or rights. Cite exact hadith identifiers and assess
-      relevance and context; this catalog entry is not a blanket claim about
-      every historical inference drawn from a report.
+      The Turath entry identifies a Sultanian edition, but is not rights
+      clearance or a blanket claim about every historical inference drawn
+      from a report. Cite exact hadith identifiers and assess relevance and
+      context.
     copyright_status: not_verified
-    source_url: https://openlibrary.org/works/OL28216360W
+    source_url: https://turath.io/book/1681
     access_date: "2026-12-21"
     verification_status: not_verified
 
@@ -141,13 +139,12 @@ sources:
     publication_year: unknown
     volume_count: unknown
     reliability_notes: >-
-      Open Library has a discovery record for an Arabic work with this title
-      (https://openlibrary.org/works/OL44375302W); it does not verify a
-      particular edition or rights. Cite exact hadith identifiers and assess
-      relevance and context; inclusion is not a blanket claim about every
-      historical inference drawn from a report.
+      The Turath entry identifies a Turkish edition, but is not rights
+      clearance or a blanket claim about every historical inference drawn
+      from a report. Cite exact hadith identifiers and assess relevance and
+      context.
     copyright_status: not_verified
-    source_url: https://openlibrary.org/works/OL44375302W
+    source_url: https://turath.io/book/711
     access_date: "2026-12-21"
     verification_status: not_verified
 
@@ -167,6 +164,6 @@ sources:
       chains, and individual narrations against appropriate hadith scholarship;
       the title's inclusion does not establish authenticity of every report.
     copyright_status: not_verified
-    source_url: unknown
-    access_date: unknown
+    source_url: https://turath.io/book/7478
+    access_date: "2026-12-21"
     verification_status: not_verified
