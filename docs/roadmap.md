@@ -1,0 +1,126 @@
+# Development roadmap
+
+The repository is developed strictly phase by phase. A phase may start only
+after its prerequisites and acceptance criteria are verified and the user
+explicitly authorizes that phase. Do not start a later phase automatically.
+Keep local work lightweight; use Colab and Drive for heavy processing.
+
+## Phase 0 — Repository initialization and project structure
+
+- **Objective:** Establish lightweight repository structure, initial
+  documentation, safe defaults, and Colab/Drive conventions.
+- **Dependencies:** None.
+- **Acceptance criteria:**
+  - Requested directories, placeholders, and configuration files exist.
+  - Copilot instructions describe the objective, architecture principles,
+    development workflow, security, citations, phase rules, and compute limits.
+  - README, architecture, roadmap, and source policy accurately describe
+    planned—not yet implemented—behavior.
+  - Secrets, large data, models, embeddings, and vector artifacts are ignored;
+    `.env.example` remains trackable.
+  - Python project configuration is syntactically valid and the repository
+    contains no real secrets or copyrighted books.
+  - Git status contains only intentional Phase 0 additions/changes.
+
+## Phase 1 — Source policy operationalization and corpus planning
+
+- **Objective:** Define an auditable source catalog format and select an initial
+  set of usable Seerah sources without bulk-ingesting or redistributing
+  restricted content.
+- **Dependencies:** Phase 0 complete and explicitly authorized.
+- **Acceptance criteria:**
+  - Source metadata fields and provenance workflow are documented.
+  - Initial candidate sources have documented rights/usage status and language.
+  - No source is ingested unless its rights permit the intended use.
+  - A small, reviewable corpus plan is approved before processing.
+
+## Phase 2 — Document ingestion and metadata
+
+- **Objective:** Build a reproducible path to extract permitted documents and
+  retain source and location metadata.
+- **Dependencies:** Phase 1.
+- **Acceptance criteria:**
+  - Ingestion handles the approved input formats and reports unsupported or
+    failed documents explicitly.
+  - Extracted records preserve provenance, language, and page/section
+    references.
+  - Tests use small synthetic or openly licensed fixtures, not restricted books.
+
+## Phase 3 — Chunking and corpus preparation
+
+- **Objective:** Produce appropriately sized, traceable text chunks for
+  retrieval.
+- **Dependencies:** Phase 2.
+- **Acceptance criteria:**
+  - Chunking preserves source identifiers and source locations.
+  - Arabic and French text are not corrupted by normalization.
+  - Chunk output is deterministic and validated on small fixtures.
+
+## Phase 4 — Embeddings and vector index
+
+- **Objective:** Generate embeddings and construct a replaceable retrieval
+  index using Colab for resource-intensive work.
+- **Dependencies:** Phase 3.
+- **Acceptance criteria:**
+  - Embedding/index configuration and provenance are recorded.
+  - Index artifacts are stored outside Git, with a reproducible export/import
+    procedure.
+  - A small evaluation fixture verifies indexing and retrieval.
+
+## Phase 5 — Retrieval evaluation
+
+- **Objective:** Measure retrieval quality for representative Arabic and French
+  Seerah questions.
+- **Dependencies:** Phase 4.
+- **Acceptance criteria:**
+  - Evaluation data has source-grounded expected evidence.
+  - Retrieval metrics and known limitations are documented.
+  - No unsupported quality claims are made from unmeasured results.
+
+## Phase 6 — Grounded answer generation
+
+- **Objective:** Generate answers from retrieved evidence with explicit,
+  inspectable citations and careful treatment of disputed narrations.
+- **Dependencies:** Phase 5.
+- **Acceptance criteria:**
+  - Answers cite traceable source passages and locations.
+  - Insufficient evidence is surfaced rather than invented.
+  - Citation correctness and faithfulness are evaluated on a small test set.
+
+## Phase 7 — Backend API
+
+- **Objective:** Expose validated retrieval and generation workflows through a
+  documented API.
+- **Dependencies:** Phase 6.
+- **Acceptance criteria:**
+  - Request/response contracts, errors, configuration, and health behavior are
+    tested and documented.
+  - Security controls and secret handling are reviewed.
+
+## Phase 8 — Web interface
+
+- **Objective:** Deliver a usable Arabic/French interface for questions,
+  citations, and educational content generation.
+- **Dependencies:** Phase 7.
+- **Acceptance criteria:**
+  - Core user flows work accessibly in both supported languages.
+  - Citations can be inspected and interface behavior is tested.
+
+## Phase 9 — Hardening and release
+
+- **Objective:** Validate the integrated system, operational guidance, and
+  release readiness.
+- **Dependencies:** Phase 8.
+- **Acceptance criteria:**
+  - Automated checks, documentation, deployment configuration, and data
+    governance are reviewed.
+  - Known limitations and supported source/model configurations are published.
+  - No secrets or unauthorized source content are included in release artifacts.
+
+## Phase completion procedure
+
+For each authorized phase, verify the prior phase and its criteria first,
+implement only the current phase, run relevant checks, verify each acceptance
+criterion, and update this roadmap and related documentation. Report modified
+files, implemented features, executed tests and results, criterion status,
+remaining issues, phase status, and exact instructions for the next phase.

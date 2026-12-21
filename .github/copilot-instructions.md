@@ -1,3 +1,63 @@
+# Seerah RAG Copilot Instructions
+
+## Project objective
+
+Build an open-source RAG assistant specialized in the Prophetic Biography
+(السيرة النبوية). The planned system will organize trusted Seerah materials,
+answer with traceable citations, support Arabic and French, and help generate
+educational summaries and social-media scripts. These are goals, not a claim
+that these features have already been implemented.
+
+## Architecture principles
+
+- Keep ingestion, processing, retrieval, generation, API, and frontend concerns
+  separated as described in `docs/architecture.md`.
+- Preserve source provenance and page/section references throughout processing.
+- Prefer small, replaceable components and lightweight local development.
+- Do not commit source books, generated corpora, embeddings, model weights, or
+  vector indexes.
+- Keep notebooks for experiments and Colab workflows; reusable application
+  logic belongs in Python modules.
+
+## Development workflow
+
+- Read the README, roadmap, architecture, and relevant configuration before
+  making changes.
+- Inspect the real repository and Git status; preserve existing user work.
+- Implement only the explicitly authorized phase and its acceptance criteria.
+- Use targeted tests and checks; never claim checks passed unless executed.
+- Update directly related documentation and the roadmap as phases are completed.
+- Do not start a later phase automatically.
+
+## Security and data handling
+
+- Never put credentials, tokens, private keys, or personal data in source,
+  notebooks, documentation, or Git history.
+- Use `.env.example` for names and safe placeholders only; keep `.env` local.
+- Validate inputs and surface errors explicitly in implemented code.
+- Review dependencies and use only those needed for the authorized phase.
+- Keep restricted source material and derivatives out of public repositories.
+
+## Source and citation requirements
+
+- Follow `docs/sources-policy.md` for source selection, rights, provenance, and
+  disputed narrations.
+- Every future answer grounded in the corpus must cite retrieved evidence with
+  a traceable source and useful page, chapter, or section location.
+- Distinguish quotations, translations, paraphrases, and model explanations.
+- Surface uncertainty and conflicting accounts; do not invent citations or
+  present disputed claims as settled.
+
+## Compute constraints
+
+- The developer's local computer has limited resources. Keep repository setup,
+  tests, and local development lightweight.
+- Use Google Colab for heavy model inference, embedding generation, and
+  large-scale corpus processing.
+- Use Google Drive for persistent documents, datasets, and generated artifacts.
+- Do not download books/datasets, install or run LLMs, or generate embeddings
+  unless a later authorized phase explicitly requires it.
+
 ## Mandatory Phase-Based Development Workflow
 
 The project must be developed strictly phase by phase.
