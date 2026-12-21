@@ -1,0 +1,15 @@
+# Safe defaults only. No credentials or source locations are configured.
+project:
+  name: seerah-rag
+  supported_languages:
+    - ar
+    - fr
+
+storage:
+  local_data_dir: data
+  external_artifacts: Google Drive (future Colab workflows)
+
+models:
+  provider: null
+  embedding_model: null
+  generation_model: null

@@ -1,0 +1,6 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    # Placeholder only; no API service is implemented in Phase 0.
