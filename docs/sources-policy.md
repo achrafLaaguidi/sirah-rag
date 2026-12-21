@@ -76,7 +76,8 @@ current catalog includes limited discovery leads; every record remains marked
 - Store source files outside Git in an access-controlled location; any future
   Drive workflow must define access controls and backups.
 - See `docs/source-acquisition.md` for acquisition, scan/OCR, and provenance
-  procedures. Phase 1 performs no downloads, extraction, or OCR.
+  procedures. Phase 1 performed no downloads or extraction. Phase 2 supports
+  selectable-text PDF and UTF-8 TXT extraction only; OCR is not implemented.
 
 ## Disputed or uncertain narrations
 

@@ -11,5 +11,20 @@ storage:
 
 models:
   provider: null
-  embedding_model: null
+  embedding_model: BAAI/bge-m3
   generation_model: null
+
+ingestion:
+  data_dir: data
+  source_catalog_path: data/sources/source_catalog.yaml
+  processed_dir: data/processed
+  chunks_dir: data/chunks
+  qdrant:
+    path: data/vector_store
+    collection: seerah_chunks
+    url_env: QDRANT_URL
+    api_key_env: QDRANT_API_KEY
+  embedding:
+    model: BAAI/bge-m3
+    device_env: EMBEDDING_DEVICE
+    batch_size: 8

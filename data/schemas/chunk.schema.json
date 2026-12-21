@@ -1,16 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:sirah-rag:schema:chunk:v1",
+  "$id": "urn:sirah-rag:schema:chunk:v2",
   "title": "Seerah RAG chunk metadata",
-  "description": "Metadata shape for future retrieval units; this phase creates no chunks.",
+  "description": "Traceable retrieval unit metadata; legacy aliases remain for Phase 1 compatibility.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "chunk_id",
     "source_id",
     "document_id",
-    "book_title",
+    "title",
     "author",
+    "edition",
+    "chunk_index",
+    "reliability_status",
+    "source_type",
+    "text",
+    "book_title",
     "volume",
     "page_start",
     "page_end",
@@ -24,6 +30,22 @@
     "chunk_id": {"type": "string", "minLength": 1},
     "source_id": {"type": "string", "minLength": 1},
     "document_id": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "edition": {"type": "string", "minLength": 1},
+    "chunk_index": {"type": "integer", "minimum": 0},
+    "reliability_status": {
+      "enum": ["not_assessed", "source_attributed", "scholarly_reviewed"]
+    },
+    "source_type": {
+      "enum": [
+        "classical_seerah",
+        "hadith_collections",
+        "classical_islamic_history",
+        "scholarly_studies",
+        "modern_research_educational_references"
+      ]
+    },
+    "text": {"type": "string", "minLength": 1},
     "book_title": {"type": "string", "minLength": 1},
     "author": {"type": "string", "minLength": 1},
     "volume": {

@@ -1,1 +1,1 @@
-# Backend dependencies will be added in an authorized implementation phase.
+-r ../requirements.txt
