@@ -172,6 +172,32 @@ in the README. A missing or unreported GitHub check is not a passing check.
   - Documentation and offline tests describe persistence and rights limits;
     no source documents, model weights, or external services are used.
 
+### Part 3 — Conversation limits and concurrency
+
+- **Objective:** Verify and document bounded process-local conversation
+  history, deterministic eviction/retention, API behavior, and thread safety.
+- **Dependencies:** Phase 5.1 Parts 1 and 2 merged and verified; explicitly
+  authorized.
+- **Acceptance criteria:**
+  - API configuration controls a positive maximum conversation count and a
+    minimum of two retained messages per conversation.
+  - Conversation capacity uses deterministic LRU eviction; tests cover
+    limit-minus-one, limit, and limit-plus-one behavior.
+  - Message retention preserves the newest complete user/assistant exchanges
+    in order without exceeding the configured cap.
+  - Conversation store access, atomic exchanges, snapshots, deletion, and
+    concurrent creation/message updates are covered with deterministic
+    synchronization and no real-time sleeps.
+  - An in-flight operation cannot recreate an existing conversation deleted or
+    evicted before its response is stored.
+  - API tests cover limits, unknown IDs, deletion, request validation, and
+    safe structured errors.
+  - TTL is not introduced; documentation states that records persist until
+    deleted/evicted or process restart.
+  - Documentation describes process-local and multi-worker limitations;
+    no database, authentication, Phase 6 UI, or external model/service is
+    introduced.
+
 ## Phase 6 — Web interface
 
 - **Objective:** Deliver a usable Arabic/French interface for questions,

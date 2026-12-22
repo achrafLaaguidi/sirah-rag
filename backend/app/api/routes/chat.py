@@ -52,6 +52,7 @@ async def chat(
     service: AnswerGenerationService = Depends(get_answer_generation_service),
 ) -> ChatResponse:
     conversations: ConversationStore = request.app.state.conversation_store
+    is_new_conversation = payload.conversation_id is None
     conversation_id = payload.conversation_id or str(uuid4())
     if payload.conversation_id and not conversations.contains(conversation_id):
         raise HTTPException(
@@ -122,12 +123,20 @@ async def chat(
                 warnings=list(answer.retrieval_warnings),
             ),
         )
-        conversations.append_exchange(
+        stored = conversations.append_exchange(
             conversation_id=conversation_id,
             question=payload.question,
             response=response,
+            create_if_missing=is_new_conversation,
         )
+        if not stored:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Conversation not found.",
+            )
         return response
+    except HTTPException:
+        raise
     except Exception as exc:
         logger.error("Unexpected chat response failure (%s)", type(exc).__name__)
         raise HTTPException(

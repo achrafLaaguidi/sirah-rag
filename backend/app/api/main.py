@@ -45,7 +45,16 @@ def create_app(
     application.state.answer_service_factory = answer_service_factory
     application.state.service_lock = Lock()
     application.state.answer_request_lock = Lock()
-    application.state.conversation_store = conversation_store or ConversationStore()
+    application.state.conversation_store = (
+        conversation_store
+        if conversation_store is not None
+        else ConversationStore(
+            max_conversations=api_settings.max_conversations,
+            max_messages_per_conversation=(
+                api_settings.max_messages_per_conversation
+            ),
+        )
+    )
     application.state.retrieval_health_check = retrieval_health_check
 
     if answer_service_factory is None and answer_generation_service is None:

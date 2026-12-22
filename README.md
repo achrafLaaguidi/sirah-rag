@@ -50,6 +50,8 @@ clear, traceable citations.
   evidence.
 - Input/body limits, restrictive environment-configured CORS, bounded request
   timeouts, safe error responses, and generated OpenAPI/Swagger/ReDoc docs.
+- Configurable process-local conversation and message limits, LRU capacity
+  eviction, complete-exchange retention, and thread-safe history operations.
 
 ## Planned features
 
@@ -63,8 +65,8 @@ indexing pipeline; Phase 3 adds a retrieval/evaluation layer. Answer
 generation is implemented in Phase 4 using an optional remote endpoint, and
 Phase 5 exposes those services through a backend HTTP API. The frontend remains
 unimplemented. Conversation history is in memory and is lost when the process
-restarts. Retrieval similarity does not establish historical authenticity or
-correctness.
+restarts, has no TTL, and is not shared between workers. Retrieval similarity
+does not establish historical authenticity or correctness.
 
 ## Initial stack
 

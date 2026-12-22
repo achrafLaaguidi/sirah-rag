@@ -137,6 +137,13 @@ environment-only and no local generation weights are loaded.
   retains `darija` as a backward-compatible alias.
 - Conversation history is bounded in-memory storage and is lost on restart;
   no authentication or persistent database is provided.
+- `API_MAX_CONVERSATIONS` bounds process-local histories with deterministic
+  least-recently-used eviction; `API_MAX_MESSAGES_PER_CONVERSATION` retains the
+  newest complete user/assistant exchanges. Store operations are thread-safe
+  within one process, but data is not shared among workers or instances.
+- Conversation history has no TTL or automatic expiration. Deletion or
+  capacity eviction makes an ID unavailable; no background cleanup task is
+  used.
 - Chat request limits, configurable CORS, generic errors, and request timeouts
   are implemented. Timed-out synchronous work may continue in its worker
   thread until the configured upstream timeout; requests are serialized to
