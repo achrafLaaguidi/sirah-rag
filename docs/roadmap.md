@@ -7,13 +7,13 @@ Keep local work lightweight; use Colab and Drive for heavy processing.
 
 ## CI automation status
 
-The initial GitHub Actions workflow is introduced by a dedicated pull request.
-It becomes operational on `master` only after that workflow is merged. It is
-intended to run for pull requests targeting `master`, pushes to `master`, and
-manual dispatches. Checks include root requirements installation, the test
-suite, source catalog validation when its validator exists, Python compilation,
-schema/metadata tests, and diff whitespace. Local equivalents are documented
-in the README. A missing or unreported GitHub check is not a passing check.
+The initial GitHub Actions workflow was introduced by a dedicated pull request
+and is operational on `master`. It runs for pull requests targeting `master`,
+pushes to `master`, and manual dispatches. The Python 3.11 and 3.12 jobs install
+root requirements and run the test suite, source catalog validation, Python
+compilation, schema/metadata tests, and diff whitespace checks. Local
+equivalents are documented in the README. A missing or unreported GitHub check
+is not a passing check.
 
 ## Phase 0 — Repository initialization and project structure
 
@@ -197,6 +197,31 @@ in the README. A missing or unreported GitHub check is not a passing check.
   - Documentation describes process-local and multi-worker limitations;
     no database, authentication, Phase 6 UI, or external model/service is
     introduced.
+
+### Part 4 — Python CI matrix and final repository audit
+
+- **Objective:** Verify the declared lightweight dependency set and required
+  checks on Python 3.11 and 3.12, then record the final technical audit.
+- **Dependencies:** Parts 1–3 merged, synchronized, and passing their
+  documented checks.
+- **Acceptance criteria:**
+  - The same dependency installation, test suite, source catalog validation,
+    Python compilation, and whitespace check run for Python 3.11 and 3.12.
+  - Source, document, and chunk metadata schema validation remains covered by
+    the tests on both Python versions.
+  - Setup instructions, configuration, API behavior, conversation limits,
+    and process-local storage limitations match the implementation.
+  - Rights checks remain mandatory before ingestion; no unverified source,
+    source document, real credential, or generated artifact is added.
+  - Request limits, CORS, error handling, logging, and the lack of API
+    authentication are documented accurately; public exposure requires
+    appropriate access control.
+  - The supported pipeline remains source preparation, rights validation,
+    ingestion, chunking, embeddings, Qdrant, retrieval, grounded generation,
+    and FastAPI; no Phase 6 work is included.
+  - Documentation distinguishes CI-tested Python versions from untested
+    versions and records remaining limitations without claiming broader
+    compatibility than the checks establish.
 
 ## Phase 6 — Web interface
 

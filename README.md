@@ -196,11 +196,14 @@ evidence, citation, retry, and limitation details.
 ## Continuous integration
 
 The GitHub Actions workflow runs for pull requests targeting `master`, pushes
-to `master`, and manual dispatches. It installs the root requirements, runs
-`make test`, validates the source catalog when its validator is present,
-compiles Python sources, exercises schema and metadata tests, and checks
-patch whitespace. A failed step identifies the check to reproduce and fix;
-inspect its logs in the pull request's **Checks** tab.
+to `master`, and manual dispatches. Its required checks run on Python 3.11 and
+3.12. Each job installs the root requirements, runs `make test`, validates the
+source catalog, compiles Python sources, exercises schema and metadata tests,
+and checks patch whitespace. These are the Python versions verified in CI;
+the project does not claim compatibility with untested Python versions. The
+optional `embeddings` extra and model inference are intentionally excluded
+from CI. A failed step identifies the check to reproduce and fix; inspect its
+logs in the pull request's **Checks** tab.
 
 Run the same checks locally:
 
