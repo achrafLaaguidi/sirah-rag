@@ -227,9 +227,11 @@ def _configured_client() -> Iterator[
             seed_vectors = DeterministicEmbedding(settings.embedding_model).embed(
                 [chunk.text for chunk in chunks]
             )
-            seed_store.initialize(EMBEDDING_DIMENSIONS)
-            seed_store.upsert(chunks, seed_vectors)
-            seed_store.close()
+            try:
+                seed_store.initialize(EMBEDDING_DIMENSIONS)
+                seed_store.upsert(chunks, seed_vectors)
+            finally:
+                seed_store.close()
 
             app = create_app(
                 settings=ApiSettings(

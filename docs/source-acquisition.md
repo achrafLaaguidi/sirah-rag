@@ -37,6 +37,20 @@ source review date; use `unknown` until one is recorded. Do not use a search
 result or a catalog aggregator as rights clearance. `copyright_status` and
 `verification_status` must say what is known, not what is hoped to be true.
 
+The ingestion gate requires an explicitly cleared rights status in both the
+source catalog and the document record, and `rights_verified` in the source
+catalog. It checks these fields before opening, hashing, or extracting the
+document and before generating or persisting derived data. A historical
+author's death date, religious subject matter, or a freely accessible Turath
+or library URL does not satisfy this gate.
+
+`synthetic_test_fixture` is reserved for generated test material; it is not a
+rights determination for any real book or edition. The ingestion library
+rejects it by default. Tests may opt in explicitly when exercising generated
+fixtures, but the production ingestion CLI has no option to enable this
+status. Actual sources must use a supported, evidence-backed status such as
+`public_domain_verified`, `license_verified`, or `permission_granted`.
+
 ## Scans, extraction, and OCR
 
 - Keep lawfully obtained scans outside Git, in an access-controlled local

@@ -149,6 +149,29 @@ in the README. A missing or unreported GitHub check is not a passing check.
   - No frontend, authentication, persistent database, or production deployment
     is introduced in this phase.
 
+## Phase 5.1 — Hardening
+
+- **Objective:** Verify local Qdrant persistence across client lifecycles and
+  harden the Phase 2 source-rights gate against accidental test-fixture use.
+- **Dependencies:** Phase 5.
+- **Acceptance criteria:**
+  - A local Qdrant collection is created in temporary storage, populated,
+    closed, reopened by a new client, and verified for point count, search
+    results, and source/document payload provenance.
+  - Reopening with incompatible vector dimensions fails clearly; all clients
+    are closed even when assertions fail.
+  - Rights tests cover unverified source rights, incomplete source
+    verification, unverified document rights, and an explicitly rights-cleared
+    source/document pair.
+  - Rejected inputs are proven to stop before source-document reads or
+    extraction, artifact writes, embedding, and vector-store operations.
+  - `synthetic_test_fixture` is rejected by default and in the production CLI;
+    only an explicit test-only library opt-in allows generated test fixtures.
+  - Current real catalog entries remain unapproved until their exact edition
+    and intended-use rights are independently verified.
+  - Documentation and offline tests describe persistence and rights limits;
+    no source documents, model weights, or external services are used.
+
 ## Phase 6 — Web interface
 
 - **Objective:** Deliver a usable Arabic/French interface for questions,

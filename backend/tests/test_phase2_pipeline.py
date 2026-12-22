@@ -1,11 +1,13 @@
 import json
 import math
+import os
 import pathlib
 import tempfile
 import unittest
 import unicodedata
+import uuid
 import yaml
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 import sys
@@ -22,10 +24,11 @@ from backend.app.services.embedding_service import (
     BgeM3EmbeddingService,
     validate_embeddings,
 )
-from backend.app.services.ingestion_pipeline import IngestionPipeline
 from backend.app.core.settings import IngestionSettings
+from backend.app.services.ingestion_pipeline import IngestionError, IngestionPipeline
 from backend.app.services.semantic_chunking import TextSegment, chunk_segments
 from backend.app.services.text_cleaning import clean_text
+from scripts.run_ingestion_pipeline import main as run_ingestion_pipeline
 
 
 def _write_simple_pdf(path: pathlib.Path, page_texts: list[str]) -> None:
@@ -94,6 +97,73 @@ def _chunk(
         max_chars=500,
         overlap_chars=0,
     )[0]
+
+
+def _write_synthetic_catalog(
+    directory: pathlib.Path,
+    *,
+    copyright_status: str,
+    verification_status: str,
+) -> tuple[pathlib.Path, dict]:
+    template = yaml.safe_load(
+        (ROOT / "data/sources/source_catalog.yaml").read_text(encoding="utf-8")
+    )
+    source = {
+        "source_id": "synthetic_test_source",
+        "title_ar": "مصدر اصطناعي للاختبار",
+        "title_original": "Synthetic test source",
+        "author": "Synthetic test author",
+        "death_year_hijri": "unknown",
+        "source_type": "modern_research_educational_references",
+        "language": "en",
+        "edition": "synthetic fixture",
+        "publisher": "synthetic fixture",
+        "publication_year": "unknown",
+        "volume_count": 1,
+        "reliability_notes": "Generated test data; not a historical source.",
+        "copyright_status": copyright_status,
+        "source_url": "unknown",
+        "access_date": "unknown",
+        "verification_status": verification_status,
+    }
+    template["sources"] = [source]
+    catalog_path = directory / "source_catalog.yaml"
+    catalog_path.write_text(
+        yaml.safe_dump(template, allow_unicode=True),
+        encoding="utf-8",
+    )
+    return catalog_path, source
+
+
+def _write_synthetic_document_metadata(
+    directory: pathlib.Path,
+    *,
+    copyright_status: str,
+) -> pathlib.Path:
+    metadata = {
+        "document_id": "synthetic-document",
+        "source_id": "synthetic_test_source",
+        "document_type": "book",
+        "title": "Synthetic test document",
+        "language": "en",
+        "edition": "synthetic fixture",
+        "volume": 1,
+        "page_start": 1,
+        "page_end": 1,
+        "chapter_or_section": "Synthetic section",
+        "source_url": "unknown",
+        "acquired_at": "not_acquired",
+        "copyright_status": copyright_status,
+        "text_provenance": {
+            "origin": "generated test fixture",
+            "method": "test",
+            "recorded_at": "unknown",
+        },
+        "verification_notes": "Generated test data; not a historical quotation.",
+    }
+    metadata_path = directory / "metadata.json"
+    metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+    return metadata_path
 
 
 class ExtractionAndCleaningTests(unittest.TestCase):
@@ -269,17 +339,19 @@ class LocalQdrantTests(unittest.TestCase):
                 path=pathlib.Path(directory) / "qdrant",
                 upsert_batch_size=1,
             )
-            store.initialize(2)
-            store.upsert(chunks, vectors)
-            store.upsert(chunks[:1], vectors[:1])
-            results = store.search(
-                [1.0, 0.0],
-                source_ids=["source-a"],
-                filters={"language": "en"},
-                limit=5,
-            )
-            info = store.inspect()
-            store.close()
+            try:
+                store.initialize(2)
+                store.upsert(chunks, vectors)
+                store.upsert(chunks[:1], vectors[:1])
+                results = store.search(
+                    [1.0, 0.0],
+                    source_ids=["source-a"],
+                    filters={"language": "en"},
+                    limit=5,
+                )
+                info = store.inspect()
+            finally:
+                store.close()
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].payload["document_id"], "doc-a")
         self.assertEqual(info["points_count"], 2)
@@ -291,9 +363,97 @@ class LocalQdrantTests(unittest.TestCase):
                 collection_name="test_chunks",
                 path=pathlib.Path(directory) / "qdrant",
             )
-            store.initialize(2)
-            with self.assertRaisesRegex(ValueError, "has vector size 2"):
-                store.initialize(3)
+            try:
+                store.initialize(2)
+                with self.assertRaisesRegex(ValueError, "has vector size 2"):
+                    store.initialize(3)
+            finally:
+                store.close()
+
+    def test_local_points_persist_after_closing_and_reopening_client(self):
+        chunks = [
+            _chunk("synthetic-source-a", "synthetic-document-a", "First fixture passage."),
+            _chunk("synthetic-source-b", "synthetic-document-b", "Second fixture passage."),
+        ]
+        vectors = [[1.0, 0.0], [0.0, 1.0]]
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "persistent-qdrant"
+            collection_name = f"persistence_{uuid.uuid4().hex}"
+            first_store = QdrantVectorStore(
+                collection_name=collection_name,
+                path=path,
+            )
+            try:
+                first_store.initialize(2)
+                first_store.upsert(chunks, vectors)
+                first_client = first_store._client
+                initial_info = first_store.inspect()
+                initial_results = first_store.search([1.0, 0.0], limit=2)
+                self.assertEqual(initial_info["points_count"], 2)
+                self.assertEqual(initial_results[0].chunk_id, chunks[0].chunk_id)
+            finally:
+                first_store.close()
+
+            reopened_store = QdrantVectorStore(
+                collection_name=collection_name,
+                path=path,
+            )
+            try:
+                reopened_store.initialize(2)
+                reopened_info = reopened_store.inspect()
+                reopened_results = reopened_store.search([1.0, 0.0], limit=2)
+                self.assertIsNot(reopened_store._client, first_client)
+                self.assertEqual(reopened_info["points_count"], 2)
+                self.assertEqual(
+                    {result.chunk_id for result in reopened_results},
+                    {chunk.chunk_id for chunk in chunks},
+                )
+                best_result = reopened_results[0]
+                self.assertEqual(best_result.chunk_id, chunks[0].chunk_id)
+                self.assertEqual(
+                    best_result.payload["source_id"],
+                    "synthetic-source-a",
+                )
+                self.assertEqual(
+                    best_result.payload["document_id"],
+                    "synthetic-document-a",
+                )
+                self.assertEqual(
+                    best_result.payload["title"],
+                    "Synthetic Seerah document",
+                )
+                self.assertEqual(best_result.payload["volume"], 1)
+                self.assertEqual(best_result.payload["page_start"], 1)
+                self.assertEqual(
+                    best_result.payload["chapter_or_section"],
+                    "Test section",
+                )
+                self.assertEqual(best_result.payload["text"], "First fixture passage.")
+                self.assertAlmostEqual(best_result.score, 1.0)
+            finally:
+                reopened_store.close()
+
+    def test_reopened_local_collection_rejects_incompatible_vector_dimensions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "dimension-mismatch-qdrant"
+            first_store = QdrantVectorStore(
+                collection_name="dimension_mismatch",
+                path=path,
+            )
+            try:
+                first_store.initialize(2)
+            finally:
+                first_store.close()
+
+            reopened_store = QdrantVectorStore(
+                collection_name="dimension_mismatch",
+                path=path,
+            )
+            try:
+                with self.assertRaisesRegex(ValueError, "has vector size 2"):
+                    reopened_store.initialize(3)
+            finally:
+                reopened_store.close()
 
 
 class PipelineIntegrationTests(unittest.TestCase):
@@ -319,42 +479,18 @@ class PipelineIntegrationTests(unittest.TestCase):
     def test_end_to_end_pipeline_is_traceable_and_restartable(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
-            source_catalog_path = root / "source_catalog.yaml"
-            catalog = yaml.safe_load(
-                (ROOT / "data/sources/source_catalog.yaml").read_text(encoding="utf-8")
-            )
-            source = catalog["sources"][0]
-            source["copyright_status"] = "synthetic_test_fixture"
-            source["verification_status"] = "rights_verified"
-            source_catalog_path.write_text(
-                yaml.safe_dump(catalog, allow_unicode=True), encoding="utf-8"
+            source_catalog_path, source = _write_synthetic_catalog(
+                root,
+                copyright_status="synthetic_test_fixture",
+                verification_status="rights_verified",
             )
 
             document = root / "synthetic.pdf"
             _write_simple_pdf(document, ["A synthetic Seerah event.", "Its continuation."])
-            metadata = {
-                "document_id": "synthetic-document",
-                "source_id": source["source_id"],
-                "document_type": "book",
-                "title": "Synthetic Seerah document",
-                "language": "en",
-                "edition": "synthetic fixture",
-                "volume": 1,
-                "page_start": 1,
-                "page_end": 2,
-                "chapter_or_section": "Synthetic event",
-                "source_url": "unknown",
-                "acquired_at": "not_acquired",
-                "copyright_status": "synthetic_test_fixture",
-                "text_provenance": {
-                    "origin": "generated test fixture",
-                    "method": "test",
-                    "recorded_at": "unknown",
-                },
-                "verification_notes": "Synthetic test data; not a historical quotation.",
-            }
-            metadata_path = root / "metadata.json"
-            metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+            metadata_path = _write_synthetic_document_metadata(
+                root,
+                copyright_status="synthetic_test_fixture",
+            )
             store = self.Store()
             pipeline = IngestionPipeline(
                 embedding_service=self.Embedder(),
@@ -364,6 +500,7 @@ class PipelineIntegrationTests(unittest.TestCase):
                 chunks_dir=root / "chunks",
                 max_chunk_chars=30,
                 overlap_chars=5,
+                allow_synthetic_test_fixtures=True,
             )
 
             first_report = pipeline.run(document, metadata_path)
@@ -400,41 +537,214 @@ class PipelineIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(chunk_lines[0]["reliability_status"], "not_assessed")
 
-    def test_unverified_rights_stop_before_extracting_or_indexing(self):
+    def test_rights_matrix_rejects_before_any_document_processing_or_writes(self):
+        rejected_cases = [
+            (
+                "source_not_verified",
+                "not_verified",
+                "rights_verified",
+                "permission_granted",
+            ),
+            (
+                "source_partially_verified",
+                "permission_granted",
+                "partially_verified",
+                "permission_granted",
+            ),
+            (
+                "source_not_verified_status",
+                "permission_granted",
+                "not_verified",
+                "permission_granted",
+            ),
+            (
+                "document_not_verified",
+                "permission_granted",
+                "rights_verified",
+                "not_verified",
+            ),
+        ]
+        for case_name, source_rights, source_verification, document_rights in (
+            rejected_cases
+        ):
+            with self.subTest(case=case_name), tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                catalog_path, _ = _write_synthetic_catalog(
+                    root,
+                    copyright_status=source_rights,
+                    verification_status=source_verification,
+                )
+                metadata_path = _write_synthetic_document_metadata(
+                    root,
+                    copyright_status=document_rights,
+                )
+                document_path = root / "synthetic.txt"
+                document_path.write_text("Generated test content.", encoding="utf-8")
+                embedder = Mock()
+                vector_store = Mock()
+                pipeline = IngestionPipeline(
+                    embedding_service=embedder,
+                    vector_store=vector_store,
+                    source_catalog_path=catalog_path,
+                    processed_dir=root / "processed",
+                    chunks_dir=root / "chunks",
+                )
+
+                with (
+                    patch("backend.app.services.ingestion_pipeline._file_sha256") as hash_file,
+                    patch("backend.app.services.ingestion_pipeline.extract_document") as extract,
+                    patch("backend.app.services.ingestion_pipeline._atomic_write") as write,
+                ):
+                    with self.assertRaisesRegex(
+                        IngestionError,
+                        "usage rights must be explicitly verified",
+                    ):
+                        pipeline.run(document_path, metadata_path)
+
+                hash_file.assert_not_called()
+                extract.assert_not_called()
+                write.assert_not_called()
+                embedder.embed.assert_not_called()
+                vector_store.initialize.assert_not_called()
+                vector_store.upsert.assert_not_called()
+                self.assertFalse((root / "processed").exists())
+                self.assertFalse((root / "chunks").exists())
+
+    def test_explicitly_cleared_synthetic_documents_are_ingested(self):
+        cleared_statuses = (
+            "public_domain_verified",
+            "license_verified",
+            "permission_granted",
+        )
+        for status in cleared_statuses:
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                catalog_path, _ = _write_synthetic_catalog(
+                    root,
+                    copyright_status=status,
+                    verification_status="rights_verified",
+                )
+                metadata_path = _write_synthetic_document_metadata(
+                    root,
+                    copyright_status=status,
+                )
+                document_path = root / "synthetic.txt"
+                document_path.write_text(
+                    "Generated synthetic test passage.",
+                    encoding="utf-8",
+                )
+                store = self.Store()
+                pipeline = IngestionPipeline(
+                    embedding_service=self.Embedder(),
+                    vector_store=store,
+                    source_catalog_path=catalog_path,
+                    processed_dir=root / "processed",
+                    chunks_dir=root / "chunks",
+                )
+
+                report = pipeline.run(document_path, metadata_path)
+
+            self.assertEqual(report["status"], "complete")
+            self.assertEqual(report["source_id"], "synthetic_test_source")
+            self.assertTrue(store.chunks)
+
+    def test_synthetic_fixture_rights_require_explicit_test_opt_in(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
-            metadata = {
-                "document_id": "unverified",
-                "source_id": "ibn_hisham_sirah",
-                "document_type": "book",
-                "title": "Unverified",
-                "language": "ar",
-                "edition": "unknown",
-                "volume": "unknown",
-                "page_start": "unknown",
-                "page_end": "unknown",
-                "chapter_or_section": "unknown",
-                "source_url": "unknown",
-                "acquired_at": "not_acquired",
-                "copyright_status": "not_verified",
-                "text_provenance": {
-                    "origin": "test",
-                    "method": "test",
-                    "recorded_at": "unknown",
-                },
-                "verification_notes": "test only",
-            }
-            metadata_path = root / "metadata.json"
-            metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
-            pipeline = IngestionPipeline(
+            catalog_path, _ = _write_synthetic_catalog(
+                root,
+                copyright_status="synthetic_test_fixture",
+                verification_status="rights_verified",
+            )
+            metadata_path = _write_synthetic_document_metadata(
+                root,
+                copyright_status="synthetic_test_fixture",
+            )
+            document_path = root / "synthetic.txt"
+            document_path.write_text("Generated test fixture.", encoding="utf-8")
+            restricted_pipeline = IngestionPipeline(
+                embedding_service=Mock(),
+                vector_store=Mock(),
+                source_catalog_path=catalog_path,
+                processed_dir=root / "restricted-processed",
+                chunks_dir=root / "restricted-chunks",
+            )
+            with self.assertRaisesRegex(
+                IngestionError,
+                "usage rights must be explicitly verified",
+            ):
+                restricted_pipeline.run(document_path, metadata_path)
+
+            opted_in_pipeline = IngestionPipeline(
                 embedding_service=self.Embedder(),
                 vector_store=self.Store(),
-                source_catalog_path=ROOT / "data/sources/source_catalog.yaml",
-                processed_dir=root / "processed",
-                chunks_dir=root / "chunks",
+                source_catalog_path=catalog_path,
+                processed_dir=root / "test-processed",
+                chunks_dir=root / "test-chunks",
+                allow_synthetic_test_fixtures=True,
             )
-            with self.assertRaisesRegex(ValueError, "usage rights must be explicitly verified"):
-                pipeline.run(root / "missing.txt", metadata_path)
+            report = opted_in_pipeline.run(document_path, metadata_path)
+
+        self.assertEqual(report["status"], "complete")
+
+    def test_production_ingestion_cli_does_not_allow_synthetic_rights(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            catalog_path, _ = _write_synthetic_catalog(
+                root,
+                copyright_status="synthetic_test_fixture",
+                verification_status="rights_verified",
+            )
+            metadata_path = _write_synthetic_document_metadata(
+                root,
+                copyright_status="synthetic_test_fixture",
+            )
+            document_path = root / "synthetic.txt"
+            document_path.write_text("Generated test fixture.", encoding="utf-8")
+            environment = {
+                "SOURCE_CATALOG_PATH": str(catalog_path),
+                "PROCESSED_DATA_DIR": str(root / "processed"),
+                "CHUNKS_DATA_DIR": str(root / "chunks"),
+                "QDRANT_PATH": str(root / "qdrant"),
+                "QDRANT_URL": "",
+                "QDRANT_API_KEY": "",
+                "QDRANT_COLLECTION": "synthetic_fixture_cli_test",
+                "EMBEDDING_MODEL": "synthetic-test-model",
+                "EMBEDDING_BATCH_SIZE": "1",
+            }
+            embedder = Mock()
+            vector_store = Mock()
+            with (
+                patch.dict(os.environ, environment, clear=True),
+                patch(
+                    "scripts.run_ingestion_pipeline.BgeM3EmbeddingService",
+                    return_value=embedder,
+                ),
+                patch(
+                    "scripts.run_ingestion_pipeline.QdrantVectorStore",
+                    return_value=vector_store,
+                ),
+                patch(
+                    "backend.app.services.ingestion_pipeline._file_sha256"
+                ) as hash_file,
+                patch(
+                    "backend.app.services.ingestion_pipeline.extract_document"
+                ) as extract,
+                patch(
+                    "backend.app.services.ingestion_pipeline._atomic_write"
+                ) as write,
+            ):
+                result = run_ingestion_pipeline(
+                    ["--input", str(document_path), "--metadata", str(metadata_path)]
+                )
+
+        self.assertEqual(result, 1)
+        hash_file.assert_not_called()
+        extract.assert_not_called()
+        write.assert_not_called()
+        embedder.embed.assert_not_called()
+        vector_store.initialize.assert_not_called()
+        vector_store.upsert.assert_not_called()
 
 
 class SettingsTests(unittest.TestCase):
