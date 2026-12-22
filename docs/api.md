@@ -129,6 +129,22 @@ HTTP errors:
   and their structured citations.
 - `DELETE /api/v1/conversations/{conversation_id}` removes stored history and
   returns `204`.
+- At most `API_MAX_CONVERSATIONS` conversations are retained (default `1000`).
+  When a successful exchange creates a conversation beyond the limit, the
+  least-recently-used conversation is evicted. Reads and successful appends
+  refresh recency. An evicted or deleted ID returns `404`; an in-flight chat
+  for an ID that was deleted or evicted does not recreate it.
+- Each conversation retains at most `API_MAX_MESSAGES_PER_CONVERSATION`
+  messages (default `100`). Retention keeps the newest complete user/assistant
+  exchanges; for an odd configured limit, the effective retained count is the
+  next lower even number so an exchange is never split.
+- Conversation operations are protected by a process-local reentrant lock.
+  Appending a user/assistant exchange is atomic, reads return independent
+  snapshots, and concurrent creation cannot exceed the configured cap. Chat
+  answer generation remains serialized by the API's answer-request lock.
+- Conversations have no TTL or automatic expiration. They remain until deleted
+  or evicted, and all history is lost on process restart. Storage is not shared
+  across multiple application workers or instances.
 
 Conversation storage is bounded and process-local. Data disappears on process
 restart and is not shared across multiple workers or instances. There is no
@@ -143,6 +159,8 @@ without adding an appropriate access-control layer.
 | `API_MAX_REQUEST_BYTES` | `16384` | Maximum HTTP request body (1 KiB–1 MiB). |
 | `API_REQUEST_TIMEOUT_SECONDS` | `210` | Overall chat request timeout (0.1–3600 seconds). |
 | `API_CORS_ORIGINS` | `http://localhost:3000` | Comma-separated explicit HTTP(S) origins; wildcard is rejected. |
+| `API_MAX_CONVERSATIONS` | `1000` | Maximum process-local histories before LRU eviction; must be positive. |
+| `API_MAX_MESSAGES_PER_CONVERSATION` | `100` | Per-history message cap; must be at least 2. |
 | `LLM_API_URL` | empty | OpenAI-compatible base URL; keep it private as appropriate. |
 | `LLM_API_KEY` | empty | Remote provider credential; never commit it. |
 | `LLM_MODEL` | configured model | Remote model identifier. |

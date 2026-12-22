@@ -37,11 +37,14 @@ class ConversationStore:
         conversation_id: str,
         question: str,
         response: ChatResponse,
-    ) -> None:
-        now = datetime.now(UTC)
+        create_if_missing: bool = True,
+    ) -> bool:
         with self._lock:
+            now = datetime.now(UTC)
             conversation = self._conversations.get(conversation_id)
             if conversation is None:
+                if not create_if_missing:
+                    return False
                 conversation = ConversationHistoryResponse(
                     conversation_id=conversation_id,
                     created_at=now,
@@ -64,14 +67,19 @@ class ConversationStore:
                 ]
             )
             if len(conversation.messages) > self.max_messages_per_conversation:
+                retained_message_count = (
+                    self.max_messages_per_conversation
+                    - self.max_messages_per_conversation % 2
+                )
                 conversation.messages = conversation.messages[
-                    -self.max_messages_per_conversation :
+                    -retained_message_count:
                 ]
             conversation.updated_at = now
             self._conversations[conversation_id] = conversation
             self._conversations.move_to_end(conversation_id)
             while len(self._conversations) > self.max_conversations:
                 self._conversations.popitem(last=False)
+            return True
 
     def get(self, conversation_id: str) -> ConversationHistoryResponse | None:
         with self._lock:
@@ -84,3 +92,7 @@ class ConversationStore:
     def delete(self, conversation_id: str) -> bool:
         with self._lock:
             return self._conversations.pop(conversation_id, None) is not None
+
+    def __len__(self) -> int:
+        with self._lock:
+            return len(self._conversations)

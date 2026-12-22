@@ -14,6 +14,8 @@ class ApiSettings:
     max_request_bytes: int = 16_384
     request_timeout_seconds: float = 210.0
     cors_origins: tuple[str, ...] = ("http://localhost:3000",)
+    max_conversations: int = 1000
+    max_messages_per_conversation: int = 100
 
     @classmethod
     def from_env(cls) -> "ApiSettings":
@@ -30,6 +32,12 @@ class ApiSettings:
                         "API_CORS_ORIGINS", "http://localhost:3000"
                     ).split(",")
                     if origin.strip()
+                ),
+                max_conversations=int(
+                    os.getenv("API_MAX_CONVERSATIONS", "1000")
+                ),
+                max_messages_per_conversation=int(
+                    os.getenv("API_MAX_MESSAGES_PER_CONVERSATION", "100")
                 ),
             )
         except ValueError as exc:
@@ -48,6 +56,12 @@ class ApiSettings:
         ):
             raise ValueError(
                 "API_REQUEST_TIMEOUT_SECONDS must be between 0.1 and 3600"
+            )
+        if self.max_conversations < 1:
+            raise ValueError("API_MAX_CONVERSATIONS must be a positive integer")
+        if self.max_messages_per_conversation < 2:
+            raise ValueError(
+                "API_MAX_MESSAGES_PER_CONVERSATION must be at least 2"
             )
         for origin in self.cors_origins:
             parsed = urlsplit(origin)
