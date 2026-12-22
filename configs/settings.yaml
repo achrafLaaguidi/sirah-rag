@@ -4,15 +4,16 @@ project:
   supported_languages:
     - ar
     - fr
+    - darija
 
 storage:
   local_data_dir: data
   external_artifacts: Google Drive (future Colab workflows)
 
 models:
-  provider: null
+  provider: remote
   embedding_model: BAAI/bge-m3
-  generation_model: null
+  generation_model: qwen2.5-7b-instruct
 
 ingestion:
   data_dir: data
