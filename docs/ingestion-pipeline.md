@@ -10,8 +10,18 @@ rights as described in [source-acquisition.md](./source-acquisition.md).
 Both the source catalog and document metadata must explicitly record a cleared
 status (`public_domain_verified`, `license_verified`, `permission_granted`, or
 the test-only `synthetic_test_fixture`). The catalog's
-`verification_status` must be `rights_verified`. Existing candidate records
-are not cleared and therefore cannot be ingested as-is.
+`verification_status` must be `rights_verified`. Rights are checked before
+the input document is opened, hashed, extracted, or written to generated
+artifacts, and before embeddings or vector-store operations begin.
+
+`synthetic_test_fixture` is not actual copyright clearance. It is rejected by
+default and is accepted only when a test explicitly constructs
+`IngestionPipeline(allow_synthetic_test_fixtures=True)`. The production
+`scripts/run_ingestion_pipeline.py` command does not expose or set this
+test-only option. Use one of the real cleared statuses for an actual source.
+Existing catalog candidates remain `not_verified` and cannot be ingested
+without independent rights verification for the exact edition and intended
+use.
 
 ## Input metadata
 
@@ -28,7 +38,8 @@ metadata.
 
 `scripts/run_ingestion_pipeline.py` runs these independent services in order:
 
-1. Validate document metadata, source catalog, and cleared rights.
+1. Validate document metadata, source catalog, and cleared rights. This gate
+   runs before reading or hashing the source document.
 2. Extract TXT as UTF-8 or PDF selectable text. PDF page numbers are retained;
    TXT page locations are marked `unknown`.
 3. Store the unmodified extracted text in

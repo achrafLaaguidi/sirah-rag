@@ -25,6 +25,14 @@ complete chunk metadata payload. Search supports source ID and exact payload
 filters; `inspect()` reports collection existence, point count, status, and
 vector size. Repeated upserts replace points with the same stable ID.
 
+Local mode persists its collection under `QDRANT_PATH`. Close the store with
+`QdrantVectorStore.close()` before releasing the process or opening that same
+path from another client. A newly constructed `QdrantVectorStore` can
+initialize the existing collection and search the previously written points;
+initializing with a different vector dimension fails rather than silently
+changing the collection. Automated persistence tests use a temporary local
+path, close the first client, and verify data through a separate client.
+
 No hosted Qdrant service is required for tests. Tests use an isolated local
 Qdrant instance and do not include vector databases or generated embeddings in
 Git. Keep API keys in the environment or a secret manager, never in notebooks

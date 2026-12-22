@@ -31,8 +31,8 @@ _CLEARED_RIGHTS = {
     "public_domain_verified",
     "license_verified",
     "permission_granted",
-    "synthetic_test_fixture",
 }
+_SYNTHETIC_TEST_RIGHTS = "synthetic_test_fixture"
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
@@ -128,6 +128,7 @@ class IngestionPipeline:
         chunks_dir: Path = Path("data/chunks"),
         max_chunk_chars: int = 1800,
         overlap_chars: int = 200,
+        allow_synthetic_test_fixtures: bool = False,
     ) -> None:
         self.embedding_service = embedding_service
         self.vector_store = vector_store
@@ -136,6 +137,7 @@ class IngestionPipeline:
         self.chunks_dir = Path(chunks_dir)
         self.max_chunk_chars = max_chunk_chars
         self.overlap_chars = overlap_chars
+        self.allow_synthetic_test_fixtures = allow_synthetic_test_fixtures
 
     def run(self, document_path: Path, metadata_path: Path) -> dict[str, Any]:
         document_path = Path(document_path)
@@ -157,10 +159,13 @@ class IngestionPipeline:
             raise IngestionError(
                 f"source_id {metadata['source_id']!r} is not present in the source catalog"
             )
+        allowed_rights = set(_CLEARED_RIGHTS)
+        if self.allow_synthetic_test_fixtures:
+            allowed_rights.add(_SYNTHETIC_TEST_RIGHTS)
         if (
-            source["copyright_status"] not in _CLEARED_RIGHTS
+            source["copyright_status"] not in allowed_rights
             or source["verification_status"] != "rights_verified"
-            or metadata["copyright_status"] not in _CLEARED_RIGHTS
+            or metadata["copyright_status"] not in allowed_rights
         ):
             raise IngestionError(
                 "source and document usage rights must be explicitly verified before ingestion"

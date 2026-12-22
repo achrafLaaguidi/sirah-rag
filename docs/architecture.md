@@ -91,6 +91,13 @@ environment-only and no local generation weights are loaded.
   cannot yet be identified reliably.
 - Chapter boundaries are respected when present in metadata or supplied text
   segments; there is no general-purpose heading detector.
+- Ingestion checks both source and document rights before reading the input
+  document or starting extraction, artifact writes, embedding, or vector
+  operations. The test-only `synthetic_test_fixture` marker requires an
+  explicit library opt-in and is not exposed by the production CLI.
+- Local Qdrant data persists under its configured path and can be reopened by
+  a separate client. Existing collection dimensions are checked at
+  initialization; they are not silently changed.
 
 ## Phase 3 boundaries and limitations
 

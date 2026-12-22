@@ -68,6 +68,14 @@ establish reuse rights, licensing, or narration authenticity.
   explicit permission or a clearly applicable license.
 - Public availability does not by itself grant permission to redistribute or
   process a work.
+- Ingestion requires a cleared `copyright_status` on both the source and its
+  document metadata, plus `verification_status: rights_verified` on the source.
+  The gate runs before source-document reads, extraction, writes, embedding, or
+  vector-store initialization.
+- `synthetic_test_fixture` is a test-only marker for generated content, not a
+  public-domain, license, or permission status. It is rejected by default;
+  only explicitly opted-in tests may use it. The production ingestion CLI
+  cannot enable this test-only path.
 - Keep restricted source files and derived artifacts out of public Git history.
 - Prefer openly licensed or public-domain materials whose status has been
   verified; retain evidence of the applicable terms.
@@ -108,3 +116,6 @@ establish reuse rights, licensing, or narration authenticity.
   intended use, source origin, and stable page/section locators. Carry those
   facts into document and chunk metadata and validate records against the
   schemas under `data/schemas/`.
+- All current catalog entries remain `not_verified` for copyright and are
+  unapproved for ingestion. No catalog entry may be marked cleared solely to
+  make a test pass; tests use separately generated synthetic source records.
