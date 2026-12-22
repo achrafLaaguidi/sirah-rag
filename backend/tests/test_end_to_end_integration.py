@@ -12,12 +12,12 @@ from unittest.mock import patch
 import unittest
 
 from fastapi.testclient import TestClient
-from qdrant_client import QdrantClient
 import yaml
 
 from backend.app.api.api_settings import ApiSettings
-from backend.app.api.main import create_app
 from backend.app.api.schemas.responses import ChatResponse
+from backend.app.api.main import create_app
+from backend.app.core.settings import IngestionSettings
 from backend.app.rag.vector_store import QdrantVectorStore
 from backend.app.services.semantic_chunking import ChunkRecord
 
@@ -118,9 +118,8 @@ def _synthetic_catalog_path(directory: Path) -> Path:
 
 @contextmanager
 def _configured_client() -> Iterator[
-    tuple[TestClient, list[QdrantVectorStore], list[DeterministicEmbedding], list[dict]]
+    tuple[TestClient, list[DeterministicEmbedding], list[dict], Path]
 ]:
-    stores: list[QdrantVectorStore] = []
     embedders: list[DeterministicEmbedding] = []
     outgoing_requests: list[dict] = []
     with tempfile.TemporaryDirectory() as temporary_directory:
@@ -145,33 +144,6 @@ def _configured_client() -> Iterator[
             "API_DEFAULT_LANGUAGE": "en",
             "API_REQUEST_TIMEOUT_SECONDS": "10",
         }
-
-        def make_seeded_store(settings) -> QdrantVectorStore:
-            qdrant_client = QdrantClient(":memory:")
-            store = QdrantVectorStore(
-                collection_name=settings.qdrant_collection,
-                path=None,
-                client=qdrant_client,
-                embedding_model=settings.embedding_model,
-            )
-            embedding = DeterministicEmbedding(settings.embedding_model)
-            chunks = [
-                _chunk(
-                    "synthetic_hijrah_chunk",
-                    "The Hijrah migration journey went from Mecca to Medina.",
-                    12,
-                ),
-                _chunk(
-                    "synthetic_astronomy_chunk",
-                    "Astronomy describes stars and their distant systems.",
-                    30,
-                ),
-            ]
-            vectors = embedding.embed([chunk.text for chunk in chunks])
-            store.initialize(EMBEDDING_DIMENSIONS)
-            store.upsert(chunks, vectors)
-            stores.append(store)
-            return store
 
         def make_embedding(model_name: str, **kwargs: object) -> DeterministicEmbedding:
             embedding = DeterministicEmbedding(model_name, **kwargs)
@@ -230,14 +202,35 @@ def _configured_client() -> Iterator[
                 side_effect=make_embedding,
             ),
             patch(
-                "backend.app.api.dependencies._make_vector_store",
-                side_effect=make_seeded_store,
-            ),
-            patch(
                 "backend.app.rag.llm_client.urlopen",
                 side_effect=fake_http_response,
             ),
         ):
+            settings = IngestionSettings.from_env()
+            seed_store = QdrantVectorStore(
+                collection_name=settings.qdrant_collection,
+                path=settings.qdrant_path,
+                embedding_model=settings.embedding_model,
+            )
+            chunks = [
+                _chunk(
+                    "synthetic_hijrah_chunk",
+                    "The Hijrah migration journey went from Mecca to Medina.",
+                    12,
+                ),
+                _chunk(
+                    "synthetic_astronomy_chunk",
+                    "Astronomy describes stars and their distant systems.",
+                    30,
+                ),
+            ]
+            seed_vectors = DeterministicEmbedding(settings.embedding_model).embed(
+                [chunk.text for chunk in chunks]
+            )
+            seed_store.initialize(EMBEDDING_DIMENSIONS)
+            seed_store.upsert(chunks, seed_vectors)
+            seed_store.close()
+
             app = create_app(
                 settings=ApiSettings(
                     request_timeout_seconds=10,
@@ -246,10 +239,16 @@ def _configured_client() -> Iterator[
             )
             try:
                 with TestClient(app) as client:
-                    yield client, stores, embedders, outgoing_requests
+                    yield (
+                        client,
+                        embedders,
+                        outgoing_requests,
+                        settings.qdrant_path,
+                    )
             finally:
-                for store in stores:
-                    store.close()
+                service = app.state.answer_generation_service
+                if service is not None:
+                    service.retriever.vector_store.close()
 
 
 class HttpToRagIntegrationTests(unittest.TestCase):
@@ -259,9 +258,9 @@ class HttpToRagIntegrationTests(unittest.TestCase):
         # external LLM HTTP response are controlled test boundaries.
         with _configured_client() as (
             client,
-            stores,
             embedders,
             outgoing_requests,
+            qdrant_path,
         ):
             response = client.post(
                 "/api/v1/chat",
@@ -278,8 +277,14 @@ class HttpToRagIntegrationTests(unittest.TestCase):
             self.assertEqual(payload["status"], "answered")
             self.assertEqual(payload["language"], "en")
             self.assertTrue(payload["conversation_id"])
-            self.assertEqual(len(stores), 1)
-            self.assertEqual(stores[0].inspect()["points_count"], 2)
+            service = client.app.state.answer_generation_service
+            self.assertIsInstance(service.retriever.vector_store, QdrantVectorStore)
+            self.assertEqual(service.retriever.vector_store.path, qdrant_path)
+            self.assertIsNone(service.retriever.vector_store.url)
+            self.assertEqual(
+                service.retriever.vector_store.inspect()["points_count"],
+                2,
+            )
             self.assertEqual(
                 embedders[0].calls,
                 [["What happened during the Hijrah?"]],
@@ -333,9 +338,9 @@ class HttpToRagIntegrationTests(unittest.TestCase):
     def test_http_request_with_no_relevant_qdrant_evidence_skips_llm(self):
         with _configured_client() as (
             client,
-            stores,
             embedders,
             outgoing_requests,
+            qdrant_path,
         ):
             response = client.post(
                 "/api/v1/chat",
@@ -353,8 +358,14 @@ class HttpToRagIntegrationTests(unittest.TestCase):
             self.assertIn("not provide enough evidence", payload["answer"])
             self.assertEqual(payload["citations"], [])
             self.assertEqual(outgoing_requests, [])
-            self.assertEqual(len(stores), 1)
-            self.assertEqual(stores[0].inspect()["points_count"], 2)
+            service = client.app.state.answer_generation_service
+            self.assertIsInstance(service.retriever.vector_store, QdrantVectorStore)
+            self.assertEqual(service.retriever.vector_store.path, qdrant_path)
+            self.assertIsNone(service.retriever.vector_store.url)
+            self.assertEqual(
+                service.retriever.vector_store.inspect()["points_count"],
+                2,
+            )
             self.assertEqual(
                 embedders[0].calls,
                 [["What happened in Atlantis?"]],
