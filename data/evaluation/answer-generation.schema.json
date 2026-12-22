@@ -31,7 +31,7 @@
         "properties": {
           "question_id": {"type": "string", "minLength": 1},
           "question": {"type": "string", "minLength": 1},
-          "expected_response_language": {"enum": ["ar", "fr", "darija"]},
+          "expected_response_language": {"enum": ["ar", "ary", "fr", "en", "darija"]},
           "relevant_evidence_ids": {
             "type": "array",
             "items": {"type": "string", "minLength": 1},

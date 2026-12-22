@@ -3,8 +3,9 @@ project:
   name: seerah-rag
   supported_languages:
     - ar
+    - ary
     - fr
-    - darija
+    - en
 
 storage:
   local_data_dir: data

@@ -19,6 +19,10 @@ class LLMClientError(RuntimeError):
     """A safe, credential-free error from the remote LLM client."""
 
 
+class LLMClientTimeoutError(LLMClientError):
+    """The remote LLM did not respond within its configured timeout."""
+
+
 @dataclass(frozen=True)
 class RemoteLLMConfig:
     api_url: str
@@ -166,10 +170,16 @@ class RemoteLLMClient:
                     response_body = response.read()
                 return self._parse_response(response_body)
             except HTTPError as exc:
+                exc.close()
                 if exc.code not in self._TRANSIENT_HTTP_STATUSES:
                     raise LLMClientError(f"remote LLM returned HTTP {exc.code}") from None
                 if attempt >= self.config.max_retries:
-                    raise LLMClientError(
+                    error_type = (
+                        LLMClientTimeoutError
+                        if exc.code in {408, 504}
+                        else LLMClientError
+                    )
+                    raise error_type(
                         f"remote LLM transient HTTP failure after {attempt + 1} attempts "
                         f"(status {exc.code})"
                     ) from None
@@ -183,7 +193,12 @@ class RemoteLLMClient:
                         if isinstance(reason, TimeoutError)
                         else "connection failure"
                     )
-                    raise LLMClientError(
+                    error_type = (
+                        LLMClientTimeoutError
+                        if kind == "timeout"
+                        else LLMClientError
+                    )
+                    raise error_type(
                         f"remote LLM {kind} after {attempt + 1} attempts"
                     ) from None
             time.sleep(self.config.retry_backoff_seconds * (2**attempt))

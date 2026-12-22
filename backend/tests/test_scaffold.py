@@ -55,6 +55,9 @@ class ScaffoldTests(unittest.TestCase):
                 "PyYAML>=6,<7",
                 "pypdf>=5,<7",
                 "qdrant-client>=1.12,<2",
+                "fastapi>=0.115,<1",
+                "uvicorn>=0.30,<1",
+                "httpx>=0.27,<1",
             ],
         )
 
