@@ -78,9 +78,11 @@ was tested as part of this phase.
 
 ## Language support
 
-The service accepts `language="auto"`, `"ar"`, `"fr"`, or `"darija"`. Arabic
-script is routed to Modern Standard Arabic unless simple Darija vocabulary
-signals Darija. Common Latin spellings such as `chno`, `3lach`, `wach`,
+The service accepts `language="auto"`, `"ar"`, `"ary"`, `"fr"`, `"en"`, or
+`"darija"`. The REST API exposes Darija as `ary`; the generation service keeps
+`darija` as a backward-compatible alias. Arabic script is routed to Modern
+Standard Arabic unless simple Darija vocabulary signals Darija. Common Latin
+spellings such as `chno`, `3lach`, `wach`,
 `bghit`, `wa9e3`, and `l9oraysh` can trigger Darija. Other Latin transliteration
 is difficult to detect reliably; select `language="darija"` explicitly when
 needed.

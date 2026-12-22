@@ -23,7 +23,7 @@ If the evidence does not support a requested detail, say so plainly. Distinguish
 If sources conflict, describe the disagreement and do not silently choose an account. Similarity scores and source labels do not establish authenticity or reliability.
 Do not give generic religious advice unrelated to the question and evidence. Preserve context and religious nuance.
 Use only evidence labels such as [E1] for citations, and only when that evidence supports the associated claim. Never invent a citation.
-Write naturally in the requested language: Modern Standard Arabic (ar), French (fr), or Moroccan Darija (darija). For Darija, understand Arabic-script and Latin-transliterated Moroccan Darija (including common numerals such as 3, 7, and 9) and generate clear, natural Moroccan colloquial speech, not a literal translation. Preserve names and terminology.
+Write naturally in the requested language: Modern Standard Arabic (ar), Moroccan Darija (ary or darija), French (fr), or English (en). For Darija, understand Arabic-script and Latin-transliterated Moroccan Darija (including common numerals such as 3, 7, and 9) and generate clear, natural Moroccan colloquial speech, not a literal translation. Preserve names and terminology.
 Return exactly one JSON object with keys: answer (non-empty string), citation_ids (array of evidence labels such as E1), uncertainty_notes (array of strings), conflicting_accounts (array of strings). Do not include markdown fences or additional keys."""
 
 
@@ -52,7 +52,7 @@ _DARIJA_LATIN = re.compile(
     re.IGNORECASE,
 )
 _CITATION_PATTERN = re.compile(r"\[(E[1-9][0-9]*)\]")
-_LANGUAGES = {"ar", "fr", "darija"}
+_LANGUAGES = {"ar", "ary", "fr", "en", "darija"}
 _USAGE_FIELDS = {"prompt_tokens", "completion_tokens", "total_tokens"}
 
 
@@ -135,9 +135,13 @@ def _validate_question(question: str) -> str:
 
 
 def _language_name(language: str) -> str:
-    return {"ar": "Modern Standard Arabic", "fr": "French", "darija": "Moroccan Darija"}[
-        language
-    ]
+    return {
+        "ar": "Modern Standard Arabic",
+        "ary": "Moroccan Darija",
+        "darija": "Moroccan Darija",
+        "fr": "French",
+        "en": "English",
+    }[language]
 
 
 def _is_traceable_evidence(item: Evidence) -> bool:
@@ -249,7 +253,7 @@ class AnswerGenerationService:
         if not isinstance(language, str) or (
             language != "auto" and language not in _LANGUAGES
         ):
-            raise ValueError("language must be 'auto', 'ar', 'fr', or 'darija'")
+            raise ValueError("language must be 'auto', 'ar', 'ary', 'fr', 'en', or 'darija'")
         selected_language = (
             detect_answer_language(question_text) if language == "auto" else language
         )
@@ -376,6 +380,8 @@ def _citation(evidence_id: str, evidence: Evidence) -> Citation:
 def _insufficient_evidence_message(language: str) -> str:
     if language == "ar":
         return "المصادر المسترجعة لا توفر أدلة كافية للإجابة عن هذا السؤال."
-    if language == "darija":
+    if language in {"ary", "darija"}:
         return "المصادر اللي تلقات ما فيهاش أدلة كافية باش نجاوب على هاد السؤال."
+    if language == "en":
+        return "The retrieved sources do not provide enough evidence to answer this question."
     return "Les sources retrouvées ne fournissent pas assez d'éléments pour répondre à cette question."

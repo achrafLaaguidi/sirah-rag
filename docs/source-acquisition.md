@@ -75,9 +75,13 @@ visible and be escalated for human review.
 
 ## Current candidate review
 
-The initial catalog includes eight classical candidates. A few Open Library
-records are linked only as discovery leads; aggregator records do not establish
-an authoritative edition or rights status. Their bibliographic details and
-rights remain unverified. No source has been downloaded or approved for
-ingestion. The next source review should match each candidate to an authoritative
-catalog record and a permitted edition before any processing begins.
+The initial catalog includes eight classical candidates. Turath book pages were
+reviewed on 2026-12-22 and their listed edition, publisher, publication-date,
+and volume details were recorded where supplied. Those entries remain
+`partially_verified` pending comparison with publisher or established library
+records. The pages provide no rights clearance for reuse of the listed modern
+editions or hosted scans, so all `copyright_status` values remain
+`not_verified`. The subject matter does not change this rights analysis. No
+source has been downloaded or approved for ingestion. Before processing, match
+each candidate to an authoritative bibliographic record and independently
+establish permissions for the exact edition and intended use.

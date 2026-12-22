@@ -9,7 +9,7 @@ clear, traceable citations.
 
 - Organize trusted Seerah books and documents for search and retrieval.
 - Answer questions with citations to the source material.
-- Support Arabic, French, and Moroccan Darija.
+- Support Modern Standard Arabic, Moroccan Darija, French, and English.
 - Generate educational summaries and scripts for social media.
 - Keep source provenance, copyright, and disputed narrations visible.
 
@@ -41,18 +41,30 @@ clear, traceable citations.
 - Deterministic mocked client/retrieval tests; no local LLM inference or live
   endpoint is required for tests.
 
+## Implemented in Phase 5
+
+- FastAPI REST endpoints for health, multilingual grounded chat, and
+  process-local conversation history.
+- Arabic (`ar`), Moroccan Darija (`ary`), French (`fr`), and English (`en`)
+  request language codes, with structured citations preserved from retrieved
+  evidence.
+- Input/body limits, restrictive environment-configured CORS, bounded request
+  timeouts, safe error responses, and generated OpenAPI/Swagger/ReDoc docs.
+
 ## Planned features
 
-- A backend API and a web interface.
+- A web interface.
 - Arabic/French educational summaries and social-media content workflows.
 - Google Drive integration for durable corpus and generated-artifact storage.
 
 The source catalog is still not a verified or complete corpus. Phase 2
 provides a rights-gated extraction, cleaning, chunking, embedding, and vector
 indexing pipeline; Phase 3 adds a retrieval/evaluation layer. Answer
-generation is implemented in Phase 4 using an optional remote endpoint; no
-backend HTTP API or frontend has been implemented. Retrieval similarity does
-not establish historical authenticity or correctness.
+generation is implemented in Phase 4 using an optional remote endpoint, and
+Phase 5 exposes those services through a backend HTTP API. The frontend remains
+unimplemented. Conversation history is in memory and is lost when the process
+restarts. Retrieval similarity does not establish historical authenticity or
+correctness.
 
 ## Initial stack
 
@@ -68,8 +80,8 @@ developer machine.
 
 ## Repository map
 
-- `backend/` — ingestion, vector-store, retrieval, and remote answer-generation
-  services; HTTP API remains planned.
+- `backend/` — ingestion, vector-store, retrieval, remote answer-generation,
+  and REST API services.
 - `data/sources/source_catalog.yaml` — initial candidate-source catalog;
   bibliographic identity and rights remain unverified.
 - `data/schemas/` — source, document, and future chunk metadata schemas.
@@ -84,32 +96,34 @@ developer machine.
 Work proceeds one phase at a time. See [docs/roadmap.md](docs/roadmap.md) for
 objectives, dependencies, and acceptance criteria. Phase 0 initialized the
 repository, Phase 1 established source metadata, Phase 2 implemented the
-ingestion-to-index pipeline, Phase 3 added retrieval/evaluation, and Phase 4
-added remote grounded answer generation.
+ingestion-to-index pipeline, Phase 3 added retrieval/evaluation, Phase 4
+added remote grounded answer generation, and Phase 5 implements the backend
+API.
 
 ## Setup
 
 The pipeline accepts only documents whose usage rights are explicitly
 verified in both the source catalog and document metadata. No books are
-included in Git, and no application server or frontend is available.
+included in Git. The backend API is available; a frontend is not yet included.
 
 1. Clone the repository.
 2. Create and activate a Python virtual environment using your preferred tool.
-3. Install lightweight extraction and local-Qdrant dependencies:
+3. Install the lightweight project dependencies:
 
    ```sh
    python3 -m pip install -r requirements.txt
    ```
 
 4. Copy `.env.example` to `.env` only when local configuration is needed. Never
-   commit `.env` or real credentials.
+   commit `.env` or real credentials. See
+   [docs/api.md](docs/api.md) for API settings and remote LLM setup.
 5. Use Google Colab and Google Drive for future heavy computation and corpus
    persistence.
 6. Validate the candidate catalog with `python3 scripts/validate_source_catalog.py`.
    Validate a JSON metadata record with
    `python3 scripts/validate_metadata.py --type source path/to/record.json`
    (replace `source` with `document` or `chunk` as appropriate).
-7. For permitted PDF/TXT processing, create a document metadata JSON record
+7. For permitted PDF/TXT ingestion, create a document metadata JSON record
    matching `data/schemas/document.schema.json` and run:
 
    ```sh
@@ -118,13 +132,20 @@ included in Git, and no application server or frontend is available.
      --metadata data/raw/permitted-document.json
    ```
 
-   The command requires verified rights metadata. BGE-M3 weights load only
-   when embeddings are requested; install `.[embeddings]` and run heavy
-   embedding work in Google Colab. Configure paths and Qdrant connection using
-   `SEERAH_DATA_DIR`, `SOURCE_CATALOG_PATH`, `PROCESSED_DATA_DIR`,
-   `CHUNKS_DATA_DIR`, `QDRANT_PATH`, `QDRANT_URL`, `QDRANT_API_KEY`,
-   `QDRANT_COLLECTION`, `EMBEDDING_MODEL`, `EMBEDDING_DEVICE`, and
-   `EMBEDDING_BATCH_SIZE`. Do not commit raw or generated data.
+   This ingestion command requires verified rights metadata. BGE-M3 weights
+   load only when embeddings are requested; run heavy embedding work in Google
+   Colab. Configure paths and Qdrant using the environment variables
+   documented in the ingestion and vector-store guides. Do not commit raw or
+   generated data.
+
+8. Start the backend API:
+
+   ```sh
+   make run-api
+   ```
+
+   API usage, endpoint contracts, environment variables, and limitations are
+   documented in [docs/api.md](docs/api.md).
 
 See [docs/ingestion-pipeline.md](docs/ingestion-pipeline.md),
 [docs/chunking-strategy.md](docs/chunking-strategy.md), and

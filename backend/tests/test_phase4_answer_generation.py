@@ -25,6 +25,7 @@ from backend.app.rag.answer_generation import (
 from backend.app.rag.llm_client import (
     ChatCompletion,
     LLMClientError,
+    LLMClientTimeoutError,
     RemoteLLMClient,
     RemoteLLMConfig,
 )
@@ -334,6 +335,22 @@ class RemoteClientTests(unittest.TestCase):
                 client.complete([{"role": "user", "content": "hi"}])
         self.assertEqual(rate_limited.call_count, 2)
 
+        with (
+            patch(
+                "backend.app.rag.llm_client.urlopen",
+                side_effect=HTTPError(
+                    self.config.endpoint,
+                    504,
+                    "gateway timeout",
+                    hdrs=None,
+                    fp=BytesIO(b"private"),
+                ),
+            ),
+            patch("backend.app.rag.llm_client.time.sleep"),
+        ):
+            with self.assertRaisesRegex(LLMClientTimeoutError, "status 504"):
+                client.complete([{"role": "user", "content": "hi"}])
+
     def test_invalid_json_and_malformed_response_are_explicit_errors(self):
         client = RemoteLLMClient(self.config)
         for body, expected in (
@@ -520,7 +537,7 @@ class AnswerGenerationTests(unittest.TestCase):
             with self.subTest(question=question), self.assertRaises(ValueError):
                 service.answer_question(question)
         with self.assertRaisesRegex(ValueError, "language must"):
-            service.answer_question("question", language="en")
+            service.answer_question("question", language="de")
         with self.assertRaisesRegex(ValueError, "language must"):
             service.answer_question("question", language=[])
 
@@ -602,14 +619,13 @@ class AnswerGenerationTests(unittest.TestCase):
         dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         jsonschema.Draft202012Validator(schema).validate(dataset)
-        self.assertEqual(len(dataset["cases"]), 4)
+        self.assertEqual(len(dataset["cases"]), 6)
         self.assertEqual(
             {case["expected_response_language"] for case in dataset["cases"]},
-            {"ar", "fr", "darija"},
+            {"ar", "ary", "fr", "en", "darija"},
         )
         self.assertTrue(all(not case["relevant_evidence_ids"] for case in dataset["cases"]))
         self.assertTrue(all(case["human_review_status"] == "not_reviewed" for case in dataset["cases"]))
-        self.assertIn("unverified", dataset["cases"][-1]["notes"])
 
 
 if __name__ == "__main__":

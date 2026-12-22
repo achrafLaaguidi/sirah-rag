@@ -129,12 +129,25 @@ in the README. A missing or unreported GitHub check is not a passing check.
 ## Phase 5 — Backend API
 
 - **Objective:** Expose validated retrieval and generation workflows through a
-  documented API.
+  documented FastAPI REST API without duplicating Phase 3 or Phase 4 logic.
 - **Dependencies:** Phase 4.
 - **Acceptance criteria:**
-  - Request/response contracts, errors, configuration, and health behavior are
-    tested and documented.
-  - Security controls and secret handling are reviewed.
+  - Health, multilingual chat, and conversation get/delete endpoints expose
+    typed request/response contracts and safe errors.
+  - Arabic (`ar`), Darija (`ary`), French (`fr`), and English (`en`) are passed
+    to the existing answer-generation service; insufficient evidence remains
+    explicit.
+  - Citations retain source, chunk, location, quote, and provenance fields from
+    the existing retrieval/generation response without fabricated metadata.
+  - Request and body limits, request timeouts, restrictive configurable CORS,
+    and secret-safe logging/error responses are tested.
+  - Conversation history is bounded in-memory storage; process restart loss is
+    documented.
+  - FastAPI OpenAPI, Swagger UI, and ReDoc are available and documented.
+  - API tests use fake retrieval and model clients; tests do not load models or
+    make external requests.
+  - No frontend, authentication, persistent database, or production deployment
+    is introduced in this phase.
 
 ## Phase 6 — Web interface
 

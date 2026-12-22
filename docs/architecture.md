@@ -3,11 +3,11 @@
 ## Status
 
 Phase 2 implements a local, restartable document-to-vector pipeline, Phase 3
-adds retrieval and synthetic evaluation, and Phase 4 adds grounded answer
-generation through a remote OpenAI-compatible endpoint. The repository still
-has no answer-generation HTTP API or frontend. The source catalog remains a
-research index: only inputs with explicitly verified usage rights may be
-ingested.
+adds retrieval and synthetic evaluation, Phase 4 adds grounded answer
+generation through a remote OpenAI-compatible endpoint, and Phase 5 exposes
+these services through a FastAPI backend. A frontend is still out of scope.
+The source catalog remains a research index: only inputs with explicitly
+verified usage rights may be ingested.
 
 ## Logical components
 
@@ -26,9 +26,10 @@ ingested.
 6. **Grounded answer generation** — provide retrieved passages to a configured
    remote model, validate structured evidence IDs, and surface uncertainty
    instead of inventing facts.
-7. **Backend and web interface** — expose validated workflows and support
-   Arabic, French, and Darija questions, source inspection, and
-   educational-content flows.
+7. **Backend API** — expose validated retrieval and generation workflows for
+   Arabic, Darija, French, and English with in-memory conversation history.
+8. **Web interface** — a later phase can consume the REST API without changing
+   the retrieval or generation services.
 
 ## Data flow
 
@@ -64,8 +65,9 @@ before acquiring any source.
 - `backend/app/rag/` — Qdrant storage, retrieval, and remote grounded answer
   generation.
 - `backend/app/core/` — environment-backed configuration.
-- `backend/app/api/` — future HTTP routes.
-- `backend/app/schemas/` — future typed API schemas.
+- `backend/app/api/` — FastAPI routes, request/response schemas, service
+  dependencies, request limits, and bounded in-memory conversations.
+- `backend/app/api/schemas/` — typed API request and response contracts.
 - `backend/app/generation/` — reserved for future generation components that
   are separate from retrieval orchestration.
 - `notebooks/` — Colab-oriented experiments; reusable production logic belongs
@@ -116,6 +118,21 @@ environment-only and no local generation weights are loaded.
   unsupported IDs from the model are rejected. Unknown page/volume fields stay
   unknown.
 - Arabic-script Darija and common Latin transliteration detection are
-  heuristic. Explicit `language="darija"` is available; naturalness and
-  factual quality require real-model human review.
+  heuristic. Explicit `language="darija"` and the API code `"ary"` are
+  available; naturalness and factual quality require real-model human review.
 - No live Colab endpoint has been exercised by automated tests; CI uses mocks.
+
+## Phase 5 boundaries and limitations
+
+- FastAPI endpoints reuse the existing retrieval and answer-generation
+  services; BGE-M3 and remote LLM dependencies initialize lazily.
+- API language codes are `ar`, `ary`, `fr`, and `en`; the generation service
+  retains `darija` as a backward-compatible alias.
+- Conversation history is bounded in-memory storage and is lost on restart;
+  no authentication or persistent database is provided.
+- Chat request limits, configurable CORS, generic errors, and request timeouts
+  are implemented. Timed-out synchronous work may continue in its worker
+  thread until the configured upstream timeout; requests are serialized to
+  avoid duplicate lazy model loads.
+- Automated API tests use synthetic evidence and a fake LLM. They do not prove
+  answer quality or historical accuracy.
