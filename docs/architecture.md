@@ -2,10 +2,12 @@
 
 ## Status
 
-Phase 2 implements a local, restartable document-to-vector pipeline and Phase
-3 adds retrieval and synthetic evaluation. The repository still has no
-answer-generation API or frontend. The source catalog remains a research
-index: only inputs with explicitly verified usage rights may be ingested.
+Phase 2 implements a local, restartable document-to-vector pipeline, Phase 3
+adds retrieval and synthetic evaluation, and Phase 4 adds grounded answer
+generation through a remote OpenAI-compatible endpoint. The repository still
+has no answer-generation HTTP API or frontend. The source catalog remains a
+research index: only inputs with explicitly verified usage rights may be
+ingested.
 
 ## Logical components
 
@@ -22,9 +24,11 @@ index: only inputs with explicitly verified usage rights may be ingested.
    Qdrant with validated metadata filters, rank and deduplicate traceable
    evidence, and compute retrieval metrics on explicitly labeled datasets.
 6. **Grounded answer generation** — provide retrieved passages to a configured
-   model, require citations, and surface uncertainty instead of inventing facts.
+   remote model, validate structured evidence IDs, and surface uncertainty
+   instead of inventing facts.
 7. **Backend and web interface** — expose validated workflows and support
-   Arabic/French questions, source inspection, and educational-content flows.
+   Arabic, French, and Darija questions, source inspection, and
+   educational-content flows.
 
 ## Data flow
 
@@ -57,11 +61,13 @@ before acquiring any source.
 
 - `backend/app/services/` — document extraction, cleaning, chunking,
   embeddings, and pipeline orchestration.
-- `backend/app/rag/` — Qdrant storage and later retrieval abstractions.
+- `backend/app/rag/` — Qdrant storage, retrieval, and remote grounded answer
+  generation.
 - `backend/app/core/` — environment-backed configuration.
 - `backend/app/api/` — future HTTP routes.
 - `backend/app/schemas/` — future typed API schemas.
-- `backend/app/generation/` — future grounded generation interfaces.
+- `backend/app/generation/` — reserved for future generation components that
+  are separate from retrieval orchestration.
 - `notebooks/` — Colab-oriented experiments; reusable production logic belongs
   in Python modules rather than notebook-only code.
 - `scripts/` — metadata validation and explicit ingestion command.
@@ -69,7 +75,9 @@ before acquiring any source.
 Phases 2 and 3 use Qdrant and BAAI/bge-m3 behind replaceable interfaces.
 Query embeddings reuse the Phase 2 service, whose model dependency is optional
 and whose weights load only when embedding is explicitly requested. Retrieval
-does not generate answers or determine whether a narration is authentic.
+does not determine whether a narration is authentic. Phase 4 uses a provider-
+agnostic OpenAI-compatible HTTP client for remote generation; credentials are
+environment-only and no local generation weights are loaded.
 
 ## Phase 2 boundaries and limitations
 
@@ -93,3 +101,21 @@ does not generate answers or determine whether a narration is authentic.
 - The included evaluation set and in-memory smoke mode are synthetic. No
   historical retrieval-quality or authenticity claim can be drawn from them.
 - Human-verified Seerah relevance labels remain future work.
+
+## Phase 4 boundaries and limitations
+
+- Generation consumes only Phase 3 evidence and does not access the vector
+  index or embedding model directly.
+- The remote client uses `{LLM_API_URL}/chat/completions`, bounded retries for
+  transient transport/HTTP failures, and safe error messages. It never logs or
+  returns API credentials.
+- The service returns a localized insufficient-evidence response without
+  invoking the remote model when retrieval is empty, weak, or lacks minimum
+  traceability.
+- Citations are structured server-side references to retrieved evidence IDs;
+  unsupported IDs from the model are rejected. Unknown page/volume fields stay
+  unknown.
+- Arabic-script Darija and common Latin transliteration detection are
+  heuristic. Explicit `language="darija"` is available; naturalness and
+  factual quality require real-model human review.
+- No live Colab endpoint has been exercised by automated tests; CI uses mocks.

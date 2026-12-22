@@ -9,7 +9,7 @@ clear, traceable citations.
 
 - Organize trusted Seerah books and documents for search and retrieval.
 - Answer questions with citations to the source material.
-- Support Arabic and French initially.
+- Support Arabic, French, and Moroccan Darija.
 - Generate educational summaries and scripts for social media.
 - Keep source provenance, copyright, and disputed narrations visible.
 
@@ -31,9 +31,18 @@ clear, traceable citations.
 - Synthetic retrieval evaluation with Recall@K, Precision@K, MRR@K, and Hit
   Rate@K; synthetic results are smoke checks, not historical accuracy claims.
 
+## Implemented in Phase 4
+
+- Grounded answer-generation service that composes Phase 3 retrieval with a
+  configurable, remote OpenAI-compatible chat-completions endpoint.
+- Arabic, French, and Moroccan Darija answer language selection, structured
+  citations linked to retrieved evidence, and an insufficient-evidence
+  response that avoids calling the remote model.
+- Deterministic mocked client/retrieval tests; no local LLM inference or live
+  endpoint is required for tests.
+
 ## Planned features
 
-- Grounded answer generation with citations.
 - A backend API and a web interface.
 - Arabic/French educational summaries and social-media content workflows.
 - Google Drive integration for durable corpus and generated-artifact storage.
@@ -41,8 +50,9 @@ clear, traceable citations.
 The source catalog is still not a verified or complete corpus. Phase 2
 provides a rights-gated extraction, cleaning, chunking, embedding, and vector
 indexing pipeline; Phase 3 adds a retrieval/evaluation layer. Answer
-generation, API, and frontend features have not been implemented. Retrieval
-similarity does not establish historical authenticity or correctness.
+generation is implemented in Phase 4 using an optional remote endpoint; no
+backend HTTP API or frontend has been implemented. Retrieval similarity does
+not establish historical authenticity or correctness.
 
 ## Initial stack
 
@@ -58,8 +68,8 @@ developer machine.
 
 ## Repository map
 
-- `backend/` — ingestion and vector-store services; API and answer generation
-  remain planned.
+- `backend/` — ingestion, vector-store, retrieval, and remote answer-generation
+  services; HTTP API remains planned.
 - `data/sources/source_catalog.yaml` — initial candidate-source catalog;
   bibliographic identity and rights remain unverified.
 - `data/schemas/` — source, document, and future chunk metadata schemas.
@@ -73,8 +83,9 @@ developer machine.
 
 Work proceeds one phase at a time. See [docs/roadmap.md](docs/roadmap.md) for
 objectives, dependencies, and acceptance criteria. Phase 0 initialized the
-repository, Phase 1 established source metadata, and Phase 2 implements the
-ingestion-to-index pipeline.
+repository, Phase 1 established source metadata, Phase 2 implemented the
+ingestion-to-index pipeline, Phase 3 added retrieval/evaluation, and Phase 4
+added remote grounded answer generation.
 
 ## Setup
 
@@ -135,6 +146,29 @@ Configured evaluation against a real index requires the configured embedding
 model and Qdrant collection. Use source-grounded, explicitly human-verified
 relevance labels before interpreting metrics as evidence about Seerah search;
 synthetic evaluation only verifies the pipeline wiring.
+
+### Remote answer generation
+
+The answer service requires a reachable OpenAI-compatible API, but the
+repository does not run local LLM weights or require a GPU. Copy `.env.example`
+to `.env`, then set `LLM_API_URL` to the endpoint's base URL (for example
+`https://host.example/v1`), `LLM_API_KEY`, and `LLM_MODEL`. The client sends
+`POST {LLM_API_URL}/chat/completions`. Set `LLM_TIMEOUT`, `LLM_MAX_TOKENS`,
+`LLM_TEMPERATURE`, `LLM_MAX_RETRIES`, and `LLM_RETRY_BACKOFF_SECONDS` as
+needed. Never commit `.env`; keep the API key in a local environment or secret
+manager. CI uses mocks and does not contact a live service.
+
+For Google Colab, start the user's compatible API server in Colab, expose its
+HTTP endpoint through an authorized tunnel, and set that temporary base URL
+in the backend's local environment. Colab runtimes and tunnel URLs can expire
+or change; reconnect and update local configuration when that happens. Do not
+put API keys or tunnel credentials in notebooks, source, or this example
+configuration. Review Darija quality manually with the synthetic language
+fixtures and trusted human reviewers; no real Colab or Darija quality
+evaluation is claimed.
+
+See [docs/answer-generation.md](docs/answer-generation.md) for request,
+evidence, citation, retry, and limitation details.
 
 ## Continuous integration
 

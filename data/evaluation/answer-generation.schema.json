@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sirah-rag:schema:answer-generation-evaluation:v1",
+  "title": "Answer generation evaluation dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dataset_id", "dataset_type", "description", "cases"],
+  "properties": {
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+    },
+    "dataset_type": {"const": "synthetic"},
+    "description": {"type": "string", "minLength": 1},
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question_id",
+          "question",
+          "expected_response_language",
+          "relevant_evidence_ids",
+          "groundedness_review_criteria",
+          "citation_validation_criteria",
+          "human_review_status",
+          "notes"
+        ],
+        "properties": {
+          "question_id": {"type": "string", "minLength": 1},
+          "question": {"type": "string", "minLength": 1},
+          "expected_response_language": {"enum": ["ar", "fr", "darija"]},
+          "relevant_evidence_ids": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true,
+            "maxItems": 0
+          },
+          "groundedness_review_criteria": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "citation_validation_criteria": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "human_review_status": {"const": "not_reviewed"},
+          "notes": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

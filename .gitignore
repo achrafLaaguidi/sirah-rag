@@ -45,6 +45,7 @@ data/evaluation/*
 !data/evaluation/.gitkeep
 !data/evaluation/*.schema.json
 !data/evaluation/synthetic_retrieval.json
+!data/evaluation/synthetic_answer_generation.json
 *.pdf
 *.epub
 *.djvu

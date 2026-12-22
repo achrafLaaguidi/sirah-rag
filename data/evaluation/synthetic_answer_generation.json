@@ -1,0 +1,71 @@
+{
+  "dataset_id": "synthetic_answer_generation_smoke_v1",
+  "dataset_type": "synthetic",
+  "description": "Language and citation workflow fixtures only. No expected historical answers, Seerah facts, or source references are included; no case is human-reviewed.",
+  "cases": [
+    {
+      "question_id": "synthetic_ar_001",
+      "question": "ما معنى كلمة اختبار؟",
+      "expected_response_language": "ar",
+      "relevant_evidence_ids": [],
+      "groundedness_review_criteria": [
+        "Use only supplied evidence; otherwise state that evidence is insufficient.",
+        "Do not add unsupported factual claims."
+      ],
+      "citation_validation_criteria": [
+        "Every citation label resolves to evidence returned for this query.",
+        "Do not invent page, volume, title, or author metadata."
+      ],
+      "human_review_status": "not_reviewed",
+      "notes": "Synthetic language-routing fixture, not a Seerah question or ground-truth answer."
+    },
+    {
+      "question_id": "synthetic_fr_001",
+      "question": "Que signifie le mot test ?",
+      "expected_response_language": "fr",
+      "relevant_evidence_ids": [],
+      "groundedness_review_criteria": [
+        "Use only supplied evidence; otherwise state that evidence is insufficient.",
+        "Do not add unsupported factual claims."
+      ],
+      "citation_validation_criteria": [
+        "Every citation label resolves to evidence returned for this query.",
+        "Do not invent page, volume, title, or author metadata."
+      ],
+      "human_review_status": "not_reviewed",
+      "notes": "Synthetic language-routing fixture, not a Seerah question or ground-truth answer."
+    },
+    {
+      "question_id": "synthetic_darija_ar_001",
+      "question": "شنو معنى كلمة اختبار؟",
+      "expected_response_language": "darija",
+      "relevant_evidence_ids": [],
+      "groundedness_review_criteria": [
+        "Use only supplied evidence; otherwise state that evidence is insufficient.",
+        "If generation is tested, review for natural Moroccan Darija and preserved meaning."
+      ],
+      "citation_validation_criteria": [
+        "Every citation label resolves to evidence returned for this query.",
+        "Do not invent page, volume, title, or author metadata."
+      ],
+      "human_review_status": "not_reviewed",
+      "notes": "Synthetic Arabic-script Darija routing fixture; no quality claim is implied."
+    },
+    {
+      "question_id": "synthetic_darija_latin_001",
+      "question": "Chno kay3ni test ?",
+      "expected_response_language": "darija",
+      "relevant_evidence_ids": [],
+      "groundedness_review_criteria": [
+        "Use only supplied evidence; otherwise state that evidence is insufficient.",
+        "If generation is tested, review whether Latin-transliterated Darija was understood."
+      ],
+      "citation_validation_criteria": [
+        "Every citation label resolves to evidence returned for this query.",
+        "Do not invent page, volume, title, or author metadata."
+      ],
+      "human_review_status": "not_reviewed",
+      "notes": "Synthetic Latin-transliterated Darija routing fixture; model comprehension is unverified."
+    }
+  ]
+}

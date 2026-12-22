@@ -99,13 +99,32 @@ in the README. A missing or unreported GitHub check is not a passing check.
 
 ## Phase 4 — Grounded answer generation
 
-- **Objective:** Generate answers from retrieved evidence with explicit,
-  inspectable citations and careful treatment of disputed narrations.
+- **Objective:** Generate Arabic, French, and Moroccan Darija answers from
+  Phase 3 retrieved evidence through a configurable remote OpenAI-compatible
+  endpoint, with explicit citations and careful treatment of disputed
+  narrations.
 - **Dependencies:** Phase 3.
 - **Acceptance criteria:**
-  - Answers cite traceable source passages and locations.
-  - Insufficient evidence is surfaced rather than invented.
-  - Citation correctness and faithfulness are evaluated on a small test set.
+  - Remote client uses the configured endpoint, model, key, timeout, token
+    limit, temperature, and bounded transient retries; errors never expose
+    credentials and tests never contact a live endpoint.
+  - Arabic, French, Arabic-script Darija, and Latin-transliterated Darija
+    prompts are supported, with explicit language override and documented
+    detection limitations.
+  - Generation reuses the Phase 3 retriever and its evidence only; it performs
+    no duplicate embedding or Qdrant work.
+  - Missing evidence or weak/untraceable evidence returns an insufficient-
+    evidence response without a remote model call.
+  - Structured citations refer only to returned evidence; unknown source,
+    edition, volume, and page fields remain unavailable rather than guessed.
+  - Conflicting-source and uncertainty information is returned explicitly.
+  - Synthetic language fixtures and citation validation criteria are
+    documented and are not represented as historical ground truth or human
+    reviewed.
+  - Tests cover remote HTTP failures, retries, redaction, input validation,
+    grounding, citations, language routing, and no-live-call behavior.
+  - No local LLM/GPU requirement is introduced; remote endpoint and Colab
+    session limitations are documented.
 
 ## Phase 5 — Backend API
 
@@ -123,7 +142,8 @@ in the README. A missing or unreported GitHub check is not a passing check.
   citations, and educational content generation.
 - **Dependencies:** Phase 5.
 - **Acceptance criteria:**
-  - Core user flows work accessibly in both supported languages.
+  - Core user flows work accessibly in all supported languages (Arabic,
+    French, and Moroccan Darija).
   - Citations can be inspected and interface behavior is tested.
 
 ## Phase 7 — Educational content generation
