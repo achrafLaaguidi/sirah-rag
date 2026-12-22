@@ -45,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
                 path=settings.qdrant_path,
                 url=settings.qdrant_url,
                 api_key=settings.qdrant_api_key,
+                embedding_model=settings.embedding_model,
             ),
             source_catalog_path=settings.source_catalog_path,
             processed_dir=settings.processed_dir,

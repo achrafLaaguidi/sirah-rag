@@ -2,10 +2,10 @@
 
 ## Status
 
-Phase 2 implements a local, restartable document-to-vector pipeline. The
-repository still has no answer-generation API or frontend. The source catalog
-remains a research index: only inputs with explicitly verified usage rights
-may be ingested.
+Phase 2 implements a local, restartable document-to-vector pipeline and Phase
+3 adds retrieval and synthetic evaluation. The repository still has no
+answer-generation API or frontend. The source catalog remains a research
+index: only inputs with explicitly verified usage rights may be ingested.
 
 ## Logical components
 
@@ -18,8 +18,9 @@ may be ingested.
    keep punctuation and diacritics, and produce deterministic, bounded chunks.
 4. **Embeddings and indexing** — generate BGE-M3 dense vectors on demand and
    store traceable payloads in local or remote Qdrant.
-5. **Retrieval and evaluation** — retrieve filtered evidence and measure
-   representative Arabic/French retrieval and citation traceability.
+5. **Retrieval and evaluation** — reuse the BGE-M3 embedding interface, search
+   Qdrant with validated metadata filters, rank and deduplicate traceable
+   evidence, and compute retrieval metrics on explicitly labeled datasets.
 6. **Grounded answer generation** — provide retrieved passages to a configured
    model, require citations, and surface uncertainty instead of inventing facts.
 7. **Backend and web interface** — expose validated workflows and support
@@ -65,9 +66,10 @@ before acquiring any source.
   in Python modules rather than notebook-only code.
 - `scripts/` — metadata validation and explicit ingestion command.
 
-Phase 2 uses Qdrant and BAAI/bge-m3 behind replaceable interfaces. The
-embedding model dependency is optional and weights load only when embedding is
-explicitly requested.
+Phases 2 and 3 use Qdrant and BAAI/bge-m3 behind replaceable interfaces.
+Query embeddings reuse the Phase 2 service, whose model dependency is optional
+and whose weights load only when embedding is explicitly requested. Retrieval
+does not generate answers or determine whether a narration is authentic.
 
 ## Phase 2 boundaries and limitations
 
@@ -79,3 +81,15 @@ explicitly requested.
   cannot yet be identified reliably.
 - Chapter boundaries are respected when present in metadata or supplied text
   segments; there is no general-purpose heading detector.
+
+## Phase 3 boundaries and limitations
+
+- Retrieval accepts Arabic, French, and mixed-language queries with
+  conservative Unicode normalization; it does not rewrite source text.
+- Qdrant similarity scores are preserved. Deduplication, overlap suppression,
+  and source diversity are heuristics, not historical-reliability judgments.
+- Missing bibliographic or page provenance is explicitly surfaced rather than
+  fabricated.
+- The included evaluation set and in-memory smoke mode are synthetic. No
+  historical retrieval-quality or authenticity claim can be drawn from them.
+- Human-verified Seerah relevance labels remain future work.

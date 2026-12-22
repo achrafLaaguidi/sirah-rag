@@ -21,17 +21,28 @@ clear, traceable citations.
 - Synthetic Colab notebook examples for ingestion, chunking, embeddings, and
   vector storage.
 
+## Implemented in Phase 3
+
+- Modular Arabic/French/mixed-query retrieval over Qdrant, reusing the existing
+  lazy BGE-M3 embedding interface.
+- Validated source/document and available metadata filters, bounded search,
+  configurable score thresholds, deterministic ranking, deduplication, and
+  traceable evidence with explicit missing-provenance warnings.
+- Synthetic retrieval evaluation with Recall@K, Precision@K, MRR@K, and Hit
+  Rate@K; synthetic results are smoke checks, not historical accuracy claims.
+
 ## Planned features
 
-- Citation-preserving retrieval evaluation and grounded answer generation.
+- Grounded answer generation with citations.
 - A backend API and a web interface.
 - Arabic/French educational summaries and social-media content workflows.
 - Google Drive integration for durable corpus and generated-artifact storage.
 
-The source catalog is still not a verified or complete corpus. Phase 2 now
+The source catalog is still not a verified or complete corpus. Phase 2
 provides a rights-gated extraction, cleaning, chunking, embedding, and vector
-indexing pipeline. Answer generation, API, and frontend features have not been
-implemented.
+indexing pipeline; Phase 3 adds a retrieval/evaluation layer. Answer
+generation, API, and frontend features have not been implemented. Retrieval
+similarity does not establish historical authenticity or correctness.
 
 ## Initial stack
 
@@ -106,7 +117,24 @@ included in Git, and no application server or frontend is available.
 
 See [docs/ingestion-pipeline.md](docs/ingestion-pipeline.md),
 [docs/chunking-strategy.md](docs/chunking-strategy.md), and
-[docs/vector-database.md](docs/vector-database.md) for behavior and limitations.
+[docs/vector-database.md](docs/vector-database.md), and
+[docs/retrieval.md](docs/retrieval.md) for behavior and limitations.
+
+Run the synthetic retrieval smoke evaluation locally without model downloads
+or remote services:
+
+```sh
+python3 scripts/evaluate_retrieval.py \
+  --dataset data/evaluation/synthetic_retrieval.json \
+  --synthetic-smoke \
+  --k 1 3 5 \
+  --output /tmp/seerah-rag-retrieval-report.json
+```
+
+Configured evaluation against a real index requires the configured embedding
+model and Qdrant collection. Use source-grounded, explicitly human-verified
+relevance labels before interpreting metrics as evidence about Seerah search;
+synthetic evaluation only verifies the pipeline wiring.
 
 ## Continuous integration
 

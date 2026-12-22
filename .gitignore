@@ -43,6 +43,8 @@ data/chunks/*
 !data/chunks/.gitkeep
 data/evaluation/*
 !data/evaluation/.gitkeep
+!data/evaluation/*.schema.json
+!data/evaluation/synthetic_retrieval.json
 *.pdf
 *.epub
 *.djvu

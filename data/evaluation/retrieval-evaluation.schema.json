@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sirah-rag:schema:retrieval-evaluation:v1",
+  "title": "Retrieval evaluation dataset",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dataset_id", "dataset_type", "description", "cases"],
+  "properties": {
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+    },
+    "dataset_type": {"enum": ["synthetic", "human_verified", "unverified"]},
+    "description": {"type": "string", "minLength": 1},
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/case"}
+    }
+  },
+  "$defs": {
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chunk_id"],
+      "properties": {
+        "chunk_id": {"type": "string", "minLength": 1},
+        "page_start": {
+          "oneOf": [
+            {"type": "integer", "minimum": 1},
+            {"type": "string", "enum": ["unknown", "not_verified"]}
+          ]
+        },
+        "page_end": {
+          "oneOf": [
+            {"type": "integer", "minimum": 1},
+            {"type": "string", "enum": ["unknown", "not_verified"]}
+          ]
+        },
+        "chapter": {"type": "string", "minLength": 1}
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question_id",
+        "query",
+        "language",
+        "relevance_status",
+        "relevant_chunk_ids",
+        "relevant_source_ids",
+        "evaluation_notes"
+      ],
+      "properties": {
+        "question_id": {"type": "string", "minLength": 1},
+        "query": {"type": "string", "minLength": 1},
+        "language": {"enum": ["ar", "fr", "mixed", "unknown"]},
+        "relevance_status": {
+          "enum": ["synthetic", "human_verified", "unverified"]
+        },
+        "relevant_chunk_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "relevant_source_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "expected_references": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/location"}
+        },
+        "evaluation_notes": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"relevance_status": {"const": "unverified"}}},
+          "then": {
+            "properties": {
+              "relevant_chunk_ids": {"maxItems": 0},
+              "relevant_source_ids": {"maxItems": 0}
+            }
+          }
+        }
+      ]
+    }
+  }
+}
