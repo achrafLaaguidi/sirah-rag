@@ -1,0 +1,58 @@
+{
+  "dataset_id": "synthetic_retrieval_smoke_v1",
+  "dataset_type": "synthetic",
+  "description": "Small fictional retrieval smoke dataset for pipeline testing only. It contains no Seerah claims, quotations, or real source references.",
+  "cases": [
+    {
+      "question_id": "synthetic_ar_001",
+      "query": "سؤال تجريبي alpha",
+      "language": "ar",
+      "relevance_status": "synthetic",
+      "relevant_chunk_ids": ["synthetic_chunk_ar_001"],
+      "relevant_source_ids": ["synthetic_source_ar"],
+      "expected_references": [
+        {
+          "chunk_id": "synthetic_chunk_ar_001",
+          "page_start": 1,
+          "page_end": 1,
+          "chapter": "Synthetic section A"
+        }
+      ],
+      "evaluation_notes": "Synthetic fixture label, not a historical answer or verified relevance judgment."
+    },
+    {
+      "question_id": "synthetic_fr_001",
+      "query": "question fictive beta",
+      "language": "fr",
+      "relevance_status": "synthetic",
+      "relevant_chunk_ids": ["synthetic_chunk_fr_001"],
+      "relevant_source_ids": ["synthetic_source_fr"],
+      "expected_references": [
+        {
+          "chunk_id": "synthetic_chunk_fr_001",
+          "page_start": 2,
+          "page_end": 2,
+          "chapter": "Synthetic section B"
+        }
+      ],
+      "evaluation_notes": "Synthetic fixture label, not a historical answer or verified relevance judgment."
+    },
+    {
+      "question_id": "synthetic_mixed_001",
+      "query": "اختبار fictif gamma",
+      "language": "mixed",
+      "relevance_status": "synthetic",
+      "relevant_chunk_ids": ["synthetic_chunk_mixed_001"],
+      "relevant_source_ids": ["synthetic_source_mixed"],
+      "expected_references": [
+        {
+          "chunk_id": "synthetic_chunk_mixed_001",
+          "page_start": 3,
+          "page_end": 3,
+          "chapter": "Synthetic section C"
+        }
+      ],
+      "evaluation_notes": "Synthetic fixture label, not a historical answer or verified relevance judgment."
+    }
+  ]
+}

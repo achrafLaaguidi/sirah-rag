@@ -32,7 +32,8 @@ class VectorStore(Protocol):
         *,
         limit: int = 10,
         source_ids: list[str] | None = None,
-        filters: dict[str, str | int] | None = None,
+        filters: dict[str, str | int | list[str | int]] | None = None,
+        score_threshold: float | None = None,
     ) -> list[SearchResult]: ...
 
 
@@ -48,6 +49,7 @@ class QdrantVectorStore:
         api_key: str | None = None,
         client: Any | None = None,
         upsert_batch_size: int = 128,
+        embedding_model: str | None = None,
     ) -> None:
         if not collection_name:
             raise ValueError("collection_name must not be empty")
@@ -60,6 +62,7 @@ class QdrantVectorStore:
         self.url = url
         self.api_key = api_key
         self.upsert_batch_size = upsert_batch_size
+        self.embedding_model = embedding_model
         self._client = client
         self._models: Any | None = None
         self._dimensions: int | None = None
@@ -134,11 +137,15 @@ class QdrantVectorStore:
                     f"chunk {chunk.chunk_id} vector has {len(vector)} dimensions; "
                     f"expected {self._dimensions}"
                 )
+            payload = chunk.to_dict()
+            if self.embedding_model:
+                payload["_embedding_model"] = self.embedding_model
+                payload["_embedding_dimensions"] = self._dimensions
             points.append(
                 models.PointStruct(
                     id=str(uuid.uuid5(_POINT_NAMESPACE, chunk.chunk_id)),
                     vector=vector,
-                    payload=chunk.to_dict(),
+                    payload=payload,
                 )
             )
         for offset in range(0, len(points), self.upsert_batch_size):
@@ -154,7 +161,8 @@ class QdrantVectorStore:
         *,
         limit: int = 10,
         source_ids: list[str] | None = None,
-        filters: dict[str, str | int] | None = None,
+        filters: dict[str, str | int | list[str | int]] | None = None,
+        score_threshold: float | None = None,
     ) -> list[SearchResult]:
         if limit < 1:
             raise ValueError("limit must be positive")
@@ -172,9 +180,12 @@ class QdrantVectorStore:
                 )
             )
         for key, value in (filters or {}).items():
-            conditions.append(
-                models.FieldCondition(key=key, match=models.MatchValue(value=value))
+            match = (
+                models.MatchAny(any=value)
+                if isinstance(value, list)
+                else models.MatchValue(value=value)
             )
+            conditions.append(models.FieldCondition(key=key, match=match))
         query_filter = models.Filter(must=conditions) if conditions else None
         response = client.query_points(
             collection_name=self.collection_name,
@@ -182,6 +193,7 @@ class QdrantVectorStore:
             query_filter=query_filter,
             limit=limit,
             with_payload=True,
+            score_threshold=score_threshold,
         )
         return [
             SearchResult(

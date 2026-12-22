@@ -69,17 +69,33 @@ in the README. A missing or unreported GitHub check is not a passing check.
     retrieval, and inspection without an external server in tests.
   - Pipeline restartability and end-to-end traceability are tested with
     synthetic fixtures and mocked embeddings.
-  - Unauthorized books and generated datasets remain outside Git.
+  - Unauthorized source files and large generated datasets remain outside Git;
+    small, clearly labeled synthetic fixtures are permitted for tests.
 
-## Phase 3 — Retrieval evaluation
+## Phase 3 — Retrieval and evaluation
 
-- **Objective:** Measure retrieval quality for representative Arabic and French
-  Seerah questions.
-- **Dependencies:** Phase 2.
+- **Objective:** Retrieve traceable, filtered evidence from the Phase 2 Qdrant
+  index and provide a reproducible evaluation interface for Arabic, French,
+  and mixed-language queries.
+- **Dependencies:** Phase 2 complete and explicitly authorized.
 - **Acceptance criteria:**
-  - Evaluation data has source-grounded expected evidence.
-  - Retrieval metrics and known limitations are documented.
-  - No unsupported quality claims are made from unmeasured results.
+  - Query validation and conservative Unicode normalization preserve Arabic
+    diacritics and leave historical source text unchanged.
+  - Query embeddings reuse the lazy Phase 2 embedding service and verify vector
+    dimensions; tests never download model weights.
+  - Bounded Qdrant search supports validated source, document, and available
+    metadata filters plus score thresholds.
+  - Stable ranking preserves original scores and provides configurable
+    deduplication, overlap suppression, and source diversity.
+  - Evidence preserves citation and source metadata and marks missing
+    provenance without inventing fields.
+  - Evaluation schema and small synthetic dataset are validated; synthetic
+    labels are not represented as historical ground truth.
+  - Recall@K, Precision@K, MRR@K, and Hit Rate@K handle empty/no-hit cases and
+    produce reproducible reports; unverified cases are excluded.
+  - Automated tests cover synthetic end-to-end retrieval and failure handling;
+    notebooks and retrieval documentation explain execution and limitations.
+  - No claim about historical retrieval quality is based on synthetic metrics.
 
 ## Phase 4 — Grounded answer generation
 
