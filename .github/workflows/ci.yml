@@ -14,8 +14,12 @@ permissions:
 
 jobs:
   validate:
-    name: Tests and validation (Python 3.12)
+    name: Tests and validation (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,7 +29,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: |
             requirements.txt
@@ -38,7 +42,6 @@ jobs:
         run: make test
 
       - name: Validate source catalog
-        if: hashFiles('scripts/validate_source_catalog.py') != ''
         run: python scripts/validate_source_catalog.py
 
       - name: Compile Python sources

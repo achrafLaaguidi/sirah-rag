@@ -148,8 +148,10 @@ HTTP errors:
 
 Conversation storage is bounded and process-local. Data disappears on process
 restart and is not shared across multiple workers or instances. There is no
-authentication in this phase; do not expose conversation endpoints publicly
-without adding an appropriate access-control layer.
+authentication or per-user isolation in this phase. Conversation IDs are
+identifiers, not authorization credentials: a client that learns another
+client's ID can read, continue, or delete that history. Do not expose the API
+publicly without adding an appropriate access-control layer.
 
 ## Configuration
 
