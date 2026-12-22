@@ -29,10 +29,12 @@ marked `unknown`; unverified claims must not be presented as confirmed.
 
 Prefer primary publisher or established library catalog records for editions.
 Record which fact each catalog lookup supports and distinguish it from
-independent verification. Aggregator discovery records may help locate a work,
-but do not establish an authoritative edition, rights, or authenticity. The
-current catalog includes limited discovery leads; every record remains marked
-`not_verified` pending a source-by-source review.
+independent verification. The current Turath records support selected
+bibliographic fields such as edition, publisher, publication date, and volume
+count. These records are marked `partially_verified` because the details have
+not yet been independently confirmed against publishers or library catalogs.
+Turath listings are discovery and bibliographic references; they do not
+establish reuse rights, licensing, or narration authenticity.
 
 ## Trusted source selection
 
@@ -73,6 +75,12 @@ current catalog includes limited discovery leads; every record remains marked
   workflow without publishing its contents.
 - Treat the underlying historical work and the modern edition, translation,
   commentary, scan, and digital copy as separate rights questions.
+- A work's religious subject, public importance, or connection to the Prophet
+  does not itself grant copyright permission. A historical text may be public
+  domain while a modern edited edition, annotations, typesetting, scan, or
+  hosted digital copy has separate rights. Do not mark rights verified without
+  a license, rights-holder statement, or jurisdiction-specific public-domain
+  assessment that covers the intended use.
 - Store source files outside Git in an access-controlled location; any future
   Drive workflow must define access controls and backups.
 - See `docs/source-acquisition.md` for acquisition, scan/OCR, and provenance

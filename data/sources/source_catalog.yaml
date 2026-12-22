@@ -8,115 +8,117 @@ source_type_definitions:
 sources:
   - source_id: ibn_hisham_sirah
     title_ar: سيرة ابن هشام
-    title_original: سيرة ابن هشام
-    author: Ibn Hisham
+    title_original: السيرة النبوية لابن هشام
+    author: عبد الملك بن هشام بن أيوب الحميري المعافري
     death_year_hijri: unknown
     source_type: classical_seerah
     language: ar
-    edition: unknown
-    publisher: unknown
-    publication_year: unknown
-    volume_count: unknown
+    edition: الثانية، ١٣٧٥ هـ / ١٩٥٥ م
+    publisher: شركة مكتبة ومطبعة مصطفى البابي الحلبي وأولاده بمصر
+    publication_year: 1955
+    volume_count: 2
     reliability_notes: >-
       Candidate biographical compilation. Individual reports, wording, and
       attributions require source-level and narration-level review; inclusion
-      does not certify authenticity.
+      does not certify authenticity. The Turath record and its book
+      description give conflicting death years for Ibn Hisham; this field
+      remains unknown pending independent verification.
     copyright_status: not_verified
     source_url: https://turath.io/book/23833
-    access_date: "2026-12-21"
-    verification_status: not_verified
+    access_date: "2026-12-22"
+    verification_status: partially_verified
 
   - source_id: ibn_sad_tabaqat
     title_ar: الطبقات الكبرى
     title_original: الطبقات الكبرى
-    author: Ibn Sa'd
-    death_year_hijri: unknown
+    author: محمد بن سعد بن منيع الزهري
+    death_year_hijri: 230
     source_type: classical_islamic_history
     language: ar
-    edition: unknown
-    publisher: unknown
-    publication_year: unknown
-    volume_count: unknown
+    edition: الأولى، ١٤٢١ هـ / ٢٠٠١ م
+    publisher: مكتبة الخانجي، القاهرة
+    publication_year: 2001
+    volume_count: 11
     reliability_notes: >-
       Biographical and historical compilation with material relevant to the
       Prophet's life. Check the cited report and transmission individually;
       the catalog makes no blanket authenticity judgment.
     copyright_status: not_verified
     source_url: https://turath.io/book/146
-    access_date: "2026-12-21"
-    verification_status: not_verified
+    access_date: "2026-12-22"
+    verification_status: partially_verified
 
   - source_id: al_tabari_history
     title_ar: تاريخ الطبري
     title_original: تاريخ الطبري
-    author: al-Tabari
-    death_year_hijri: unknown
+    author: محمد بن جرير الطبري
+    death_year_hijri: 310
     source_type: classical_islamic_history
     language: ar
-    edition: unknown
-    publisher: unknown
-    publication_year: unknown
-    volume_count: unknown
+    edition: الثانية، ١٣٨٧ هـ / ١٩٦٧ م
+    publisher: دار المعارف بمصر
+    publication_year: 1967
+    volume_count: 11
     reliability_notes: >-
       Historical compilation that transmits reports with differing chains and
       content. Evaluate each report and its attribution; transmission in the
       work is not itself an authenticity judgment.
     copyright_status: not_verified
     source_url: https://turath.io/book/9783
-    access_date: "2026-12-21"
-    verification_status: not_verified
+    access_date: "2026-12-22"
+    verification_status: partially_verified
 
   - source_id: ibn_kathir_al_bidaya
     title_ar: البداية والنهاية
     title_original: البداية والنهاية
-    author: Ibn Kathir
-    death_year_hijri: unknown
+    author: إسماعيل بن عمر بن كثير القرشي الدمشقي
+    death_year_hijri: 774
     source_type: classical_islamic_history
     language: ar
-    edition: unknown
-    publisher: unknown
+    edition: الأولى، ١٤١٧–١٤٢٠ هـ
+    publisher: دار هجر للطباعة والنشر والتوزيع والإعلان
     publication_year: unknown
-    volume_count: unknown
+    volume_count: 21
     reliability_notes: >-
       The Turath entry is a discovery lead for an identified edition, not
       rights clearance or a narration-authenticity judgment. Assess individual
       narrations and their cited evidence separately.
     copyright_status: not_verified
     source_url: https://turath.io/book/4445
-    access_date: "2026-12-21"
-    verification_status: not_verified
+    access_date: "2026-12-22"
+    verification_status: partially_verified
 
   - source_id: ibn_al_qayyim_zad_al_maad
     title_ar: زاد المعاد
     title_original: زاد المعاد
-    author: Ibn al-Qayyim
-    death_year_hijri: unknown
+    author: محمد بن أبي بكر الزرعي الدمشقي، ابن قيم الجوزية
+    death_year_hijri: 751
     source_type: classical_seerah
     language: ar
-    edition: unknown
-    publisher: unknown
-    publication_year: unknown
-    volume_count: unknown
+    edition: الأولى من الإصدار الثاني المنقح المزيد، ١٤١٧ هـ / ١٩٩٦ م
+    publisher: مؤسسة الرسالة، بيروت
+    publication_year: 1996
+    volume_count: 6
     reliability_notes: >-
       Candidate work on Prophetic guidance and biography. Verify the chosen
       edition and trace individual historical and hadith claims to their
       referenced evidence; inclusion does not certify every report.
     copyright_status: not_verified
     source_url: https://turath.io/book/21713
-    access_date: "2026-12-21"
-    verification_status: not_verified
+    access_date: "2026-12-22"
+    verification_status: partially_verified
 
   - source_id: sahih_al_bukhari
     title_ar: صحيح البخاري
     title_original: صحيح البخاري
-    author: Muhammad ibn Ismail al-Bukhari
-    death_year_hijri: unknown
+    author: محمد بن إسماعيل البخاري الجعفي
+    death_year_hijri: 256
     source_type: hadith_collections
     language: ar
-    edition: unknown
-    publisher: unknown
+    edition: الطبعة السلطانية، ١٣١١ هـ؛ إعادة تصوير وطبعة دار طوق النجاة، ١٤٢٢ هـ
+    publisher: المطبعة الكبرى الأميرية ببولاق؛ دار طوق النجاة ببيروت
     publication_year: unknown
-    volume_count: unknown
+    volume_count: 9
     reliability_notes: >-
       The Turath entry identifies a Sultanian edition, but is not rights
       clearance or a blanket claim about every historical inference drawn
@@ -124,20 +126,20 @@ sources:
       context.
     copyright_status: not_verified
     source_url: https://turath.io/book/1681
-    access_date: "2026-12-21"
-    verification_status: not_verified
+    access_date: "2026-12-22"
+    verification_status: partially_verified
 
   - source_id: sahih_muslim
     title_ar: صحيح مسلم
     title_original: صحيح مسلم
-    author: Muslim ibn al-Hajjaj al-Qushayri
-    death_year_hijri: unknown
+    author: مسلم بن الحجاج القشيري النيسابوري
+    death_year_hijri: 261
     source_type: hadith_collections
     language: ar
-    edition: unknown
-    publisher: unknown
+    edition: ١٣٣٤ هـ؛ تصوير وإثراء وطبعة أولى لدار طوق النجاة سنة ١٤٣٣ هـ
+    publisher: دار الطباعة العامرة بتركيا؛ دار طوق النجاة ببيروت
     publication_year: unknown
-    volume_count: unknown
+    volume_count: 8
     reliability_notes: >-
       The Turath entry identifies a Turkish edition, but is not rights
       clearance or a blanket claim about every historical inference drawn
@@ -145,25 +147,25 @@ sources:
       context.
     copyright_status: not_verified
     source_url: https://turath.io/book/711
-    access_date: "2026-12-21"
-    verification_status: not_verified
+    access_date: "2026-12-22"
+    verification_status: partially_verified
 
   - source_id: al_bayhaqi_dalail_al_nubuwwa
     title_ar: دلائل النبوة
     title_original: دلائل النبوة
-    author: al-Bayhaqi
-    death_year_hijri: unknown
+    author: أحمد بن الحسين البيهقي
+    death_year_hijri: 458
     source_type: classical_seerah
     language: ar
-    edition: unknown
-    publisher: unknown
-    publication_year: unknown
-    volume_count: unknown
+    edition: الأولى، ١٤٠٥ هـ / ١٩٨٥ م
+    publisher: دار الكتب العلمية، بيروت
+    publication_year: 1985
+    volume_count: 7
     reliability_notes: >-
       Candidate work on Prophetic signs and reports. Verify the exact edition,
       chains, and individual narrations against appropriate hadith scholarship;
       the title's inclusion does not establish authenticity of every report.
     copyright_status: not_verified
     source_url: https://turath.io/book/7478
-    access_date: "2026-12-21"
-    verification_status: not_verified
+    access_date: "2026-12-22"
+    verification_status: partially_verified
