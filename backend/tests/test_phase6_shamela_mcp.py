@@ -30,7 +30,7 @@ class ShamelaMCPClientTests(unittest.TestCase):
                 body = {
                     "jsonrpc": "2.0",
                     "id": payload["id"],
-                    "result": {"protocolVersion": "2025-11-25", "capabilities": {}, "serverInfo": {"name": "test", "version": "1"}},
+                    "result": {"protocolVersion": "2025-06-18", "capabilities": {}, "serverInfo": {"name": "test", "version": "1"}},
                 }
             elif method == "tools/list":
                 body = {
@@ -72,7 +72,7 @@ class ShamelaMCPClientTests(unittest.TestCase):
                     lambda request: httpx.Response(200, json={
                         "jsonrpc": "2.0",
                         "id": json.loads(request.content)["id"],
-                        "result": {"protocolVersion": "2025-11-25", "capabilities": {}, "serverInfo": {"name": "test", "version": "1"}},
+                        "result": {"protocolVersion": "2025-06-18", "capabilities": {}, "serverInfo": {"name": "test", "version": "1"}},
                     })
                 )
             ),
