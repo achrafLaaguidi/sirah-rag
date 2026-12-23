@@ -26,9 +26,10 @@ verified usage rights may be ingested.
 6. **Grounded answer generation** — provide retrieved passages to a configured
    remote model, validate structured evidence IDs, and surface uncertainty
    instead of inventing facts.
-7. **Backend API** — expose validated retrieval and generation workflows for
+7. **Remote Shamela MCP retrieval (optional)** — query the read-only remote Shamela MCP endpoint at request time, discover the tools and schemas it actually advertises, and map bounded returned passages into the shared evidence contract without mirroring complete books.
+8. **Backend API** — expose validated retrieval and generation workflows for
    Arabic, Darija, French, and English with in-memory conversation history.
-8. **Web interface** — a later phase can consume the REST API without changing
+9. **Web interface** — a later phase can consume the REST API without changing
    the retrieval or generation services.
 
 ## Data flow
@@ -150,3 +151,8 @@ environment-only and no local generation weights are loaded.
   avoid duplicate lazy model loads.
 - Automated API tests use synthetic evidence and a fake LLM. They do not prove
   answer quality or historical accuracy.
+
+
+## Phase 6 — Remote Shamela MCP retrieval
+
+The default provider remains local Qdrant for backward compatibility. Set `RETRIEVAL_PROVIDER=shamela` to select the remote read-only Shamela MCP provider. The provider uses MCP initialization, tool discovery and `tools/call` over HTTP; it does not assume undocumented tool names or argument schemas. Search-tool selection is based on the advertised tool catalogue, and unsupported required arguments cause a safe retrieval error. Only bounded query results are processed; complete-book export, local mirroring and corpus caching are out of scope. Returned source metadata is preserved where present and is never inferred. The existing answer-generation layer treats retrieved content as untrusted evidence and retains its citation validation. Qdrant remains selectable with `RETRIEVAL_PROVIDER=qdrant`.
