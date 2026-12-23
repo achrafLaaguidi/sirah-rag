@@ -58,9 +58,14 @@ clear, traceable citations.
 - Optional read-only remote Shamela MCP retrieval, selected with `RETRIEVAL_PROVIDER=shamela`, while preserving local Qdrant as the default provider.
 - Runtime MCP tool discovery, schema-aware search invocation, bounded passage mapping, and source provenance preservation. No complete books are downloaded or mirrored.
 
+## Implemented in Phase 7
+
+- Responsive, dependency-free browser interface for Arabic, Moroccan Darija, French, and English.
+- Grounded chat through the existing API, inspectable citations, source links, retrieval warnings, and insufficient-evidence state.
+- RTL/LTR, API health, safe text rendering, and temporary in-page conversations.
+
 ## Planned features
 
-- A web interface.
 - Arabic/French educational summaries and social-media content workflows.
 - Google Drive integration for durable corpus and generated-artifact storage.
 

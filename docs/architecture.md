@@ -5,7 +5,7 @@
 Phase 2 implements a local, restartable document-to-vector pipeline, Phase 3
 adds retrieval and synthetic evaluation, Phase 4 adds grounded answer
 generation through a remote OpenAI-compatible endpoint, and Phase 5 exposes
-these services through a FastAPI backend. A frontend is still out of scope.
+these services through a FastAPI backend. A lightweight browser frontend is implemented in Phase 7.
 The source catalog remains a research index: only inputs with explicitly
 verified usage rights may be ingested.
 
@@ -29,8 +29,7 @@ verified usage rights may be ingested.
 7. **Remote Shamela MCP retrieval (optional)** — query the read-only remote Shamela MCP endpoint at request time, discover the tools and schemas it actually advertises, and map bounded returned passages into the shared evidence contract without mirroring complete books.
 8. **Backend API** — expose validated retrieval and generation workflows for
    Arabic, Darija, French, and English with in-memory conversation history.
-9. **Web interface** — a later phase can consume the REST API without changing
-   the retrieval or generation services.
+9. **Web interface** — the static browser client consumes the REST API without changing retrieval or generation services.
 
 ## Data flow
 
@@ -156,3 +155,8 @@ environment-only and no local generation weights are loaded.
 ## Phase 6 — Remote Shamela MCP retrieval
 
 The default provider remains local Qdrant for backward compatibility. Set `RETRIEVAL_PROVIDER=shamela` to select the remote read-only Shamela MCP provider. The provider uses MCP initialization, tool discovery and `tools/call` over HTTP; it does not assume undocumented tool names or argument schemas. Search-tool selection is based on the advertised tool catalogue, and unsupported required arguments cause a safe retrieval error. Only bounded query results are processed; complete-book export, local mirroring and corpus caching are out of scope. Returned source metadata is preserved where present and is never inferred. The existing answer-generation layer treats retrieved content as untrusted evidence and retains its citation validation. Qdrant remains selectable with `RETRIEVAL_PROVIDER=qdrant`.
+
+
+## Phase 7 — Web interface
+
+The browser client is a dependency-free HTML/CSS/JavaScript application. It consumes `/health`, `/api/v1/chat`, and conversation deletion. Arabic and Moroccan Darija use RTL; French and English use LTR. Citations display only API-returned metadata and safe HTTP(S) URLs. Model output is rendered as text, never interpreted as HTML. Conversation IDs stay in page memory. The unauthenticated API is supported for local development only; public deployment requires access control.

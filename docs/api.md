@@ -30,7 +30,7 @@ valid OpenAI-compatible remote LLM endpoint are required for an answer. Health
 status never includes endpoint credentials or keys.
 
 Interactive OpenAPI documentation is available at `/docs`, ReDoc at `/redoc`,
-and the schema at `/openapi.json`.
+and the schema at `/openapi.json`. The browser client is served separately at `http://localhost:3000`, included in the default CORS origin. Set `API_CORS_ORIGINS` to the exact frontend origin if it differs.
 
 ## Endpoints
 

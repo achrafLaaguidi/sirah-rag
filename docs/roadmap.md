@@ -236,15 +236,20 @@ is not a passing check.
   - Tests use mocked MCP responses; live integration status is reported separately and is never inferred from unit tests.
   - No full-book download, corpus mirroring, persistent remote-content cache, or unauthorized redistribution is introduced.
 
-## Phase 7 — Web interface
+## Phase 7 — Web interface — COMPLETE
 
-- **Objective:** Deliver a usable Arabic/French interface for questions,
-  citations, and educational content generation.
-- **Dependencies:** Phase 5.
+- **Objective:** Deliver a multilingual browser interface for questions and citations.
+- **Dependencies:** Phase 5; Phase 6 provider remains optional.
+- **Implementation:** Dependency-free HTML/CSS/JavaScript client consuming the existing FastAPI API. Supports Arabic, Moroccan Darija, French, English, RTL/LTR, chat, health, expandable citations, source links, warnings, and insufficient-evidence state.
 - **Acceptance criteria:**
-  - Core user flows work accessibly in all supported languages (Arabic,
-    French, and Moroccan Darija).
-  - Citations can be inspected and interface behavior is tested.
+  - [x] Chat and language selection support Arabic, Darija, French, and English.
+  - [x] Responsive layout, RTL/LTR, keyboard focus, reduced motion, and API status are implemented.
+  - [x] Citations show returned metadata, retrieved quote, and safe HTTP(S) links.
+  - [x] Model output is rendered as text, never injected as HTML.
+  - [x] API client tests cover health, chat payload, HTTP/network errors, URL validation, and deletion.
+  - [x] Setup, CORS, local-only security boundary, and conversation limitations are documented.
+  - [x] CI runs frontend tests and syntax checks on Node.js 20.
+- **Limitations:** Browser conversations are not restored after refresh; backend history is process-local and unauthenticated. Live LLM quality and public deployment are not claimed.
 
 ## Phase 8 — Educational content generation
 
