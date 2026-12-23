@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import errno
+from http.client import HTTPException
 import json
 import math
 import os
@@ -183,7 +184,7 @@ class RemoteLLMClient:
                         f"remote LLM transient HTTP failure after {attempt + 1} attempts "
                         f"(status {exc.code})"
                     ) from None
-            except (OSError, URLError) as exc:
+            except (OSError, URLError, HTTPException) as exc:
                 reason = exc.reason if isinstance(exc, URLError) else exc
                 if not _is_transient_transport_failure(reason):
                     raise LLMClientError("remote LLM connection failure") from None
@@ -230,7 +231,7 @@ class RemoteLLMClient:
 
 
 def _is_transient_transport_failure(reason: Any) -> bool:
-    if isinstance(reason, (TimeoutError, ConnectionError, socket.gaierror)):
+    if isinstance(reason, (TimeoutError, ConnectionError, socket.gaierror, HTTPException)):
         return True
     return isinstance(reason, OSError) and reason.errno in {
         errno.ECONNRESET,
