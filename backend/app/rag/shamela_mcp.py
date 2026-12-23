@@ -256,7 +256,23 @@ def _query_argument(tool: Mapping[str, Any], query: str, limit: int) -> dict[str
     if key is None:
         raise ShamelaMCPError("no unambiguous string query argument was advertised by Shamela MCP")
 
-    arguments: dict[str, Any] = {key: query}
+    query_property = properties.get(key, {})
+    query_type = query_property.get("type") if isinstance(query_property, dict) else None
+    if query_type == "array":
+        item_schema = query_property.get("items", {})
+        if not isinstance(item_schema, dict) or item_schema.get("type") != "string":
+            raise ShamelaMCPError(
+                "Shamela MCP search query array must advertise string items"
+            )
+        query_value: Any = [query]
+    elif query_type in (None, "string"):
+        query_value = query
+    else:
+        raise ShamelaMCPError(
+            f"Shamela MCP search query field {key!r} has unsupported type {query_type!r}"
+        )
+
+    arguments: dict[str, Any] = {key: query_value}
     for name in required:
         if name in arguments:
             continue
