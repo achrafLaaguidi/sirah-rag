@@ -53,7 +53,7 @@ def retrieval_service_available(request: Request) -> bool:
         return True
 
     try:
-        provider = os.getenv("RETRIEVAL_PROVIDER", "qdrant").strip().lower()
+        provider = os.getenv("RETRIEVAL_PROVIDER", "shamela").strip().lower()
         if provider == "shamela":
             ShamelaMCPConfig.from_env()
             return True
@@ -78,7 +78,7 @@ def llm_provider_configured() -> bool:
 
 
 def build_answer_generation_service(application: FastAPI) -> AnswerGenerationService:
-    provider_name = os.getenv("RETRIEVAL_PROVIDER", "qdrant").strip().lower()
+    provider_name = os.getenv("RETRIEVAL_PROVIDER", "shamela").strip().lower()
     if provider_name not in {"qdrant", "shamela"}:
         raise ValueError("RETRIEVAL_PROVIDER must be qdrant or shamela")
     llm_config = RemoteLLMConfig.from_env()
