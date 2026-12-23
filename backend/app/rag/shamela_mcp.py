@@ -483,7 +483,7 @@ class ShamelaMCPRetriever:
                 text=text,
                 score=score,
                 reliability_status="not_assessed",
-                source_type="historical_primary_sources",
+                source_type="unknown",
                 source_metadata=metadata,
                 provenance_complete=bool(author and printed_page is not None and source_url),
                 missing_provenance=tuple(
