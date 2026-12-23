@@ -21,10 +21,12 @@ from backend.app.rag.shamela_mcp import (
 class ShamelaMCPClientTests(unittest.TestCase):
     def test_initialize_discover_and_call_tool_over_streamable_http(self):
         requests = []
+        request_headers = []
 
         def handler(request):
             payload = json.loads(request.content)
             requests.append(payload)
+            request_headers.append(dict(request.headers))
             method = payload["method"]
             if method == "initialize":
                 body = {
@@ -57,7 +59,9 @@ class ShamelaMCPClientTests(unittest.TestCase):
             result = client.call_tool("shamela_search", {"query": "غزوة بدر"})
             self.assertIn("content", result)
             self.assertEqual(requests[0]["method"], "initialize")
+            self.assertNotIn("mcp-protocol-version", request_headers[0])
             self.assertEqual(requests[1]["method"], "notifications/initialized")
+            self.assertEqual(request_headers[1]["mcp-protocol-version"], "2025-06-18")
             self.assertEqual(requests[2]["method"], "tools/list")
             self.assertEqual(requests[3]["params"]["arguments"]["query"], "غزوة بدر")
         finally:
@@ -103,21 +107,39 @@ class FakeMCPClient:
                 "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}},
                 "required": ["query"],
             },
+        }, {
+            "name": "shamela_open",
+            "description": "Open a book page",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"book_id": {"type": "integer"}, "page_id": {"type": "integer"}},
+                "required": ["book_id", "page_id"],
+            },
         }]
 
     def call_tool(self, name, arguments):
         self.called.append((name, arguments))
-        return {
-            "structuredContent": {
-                "results": [{
+        if name == "shamela_open":
+            return {
+                "structuredContent": {
                     "book": "السيرة النبوية",
                     "author": "ابن هشام",
-                    "arabic": "نص تاريخي تجريبي",
+                    "arabic": "النص الكامل من الصفحة المفتوحة",
                     "bookId": 23833,
                     "pageId": 3,
                     "printedPage": "1/3",
                     "edition": "طبعة اختبار",
                     "sourceUrl": "https://shamela.ws/book/23833/3",
+                }
+            }
+        return {
+            "structuredContent": {
+                "results": [{
+                    "book": "السيرة النبوية",
+                    "author": "ابن هشام",
+                    "arabic": "مقتطف البحث",
+                    "bookId": 23833,
+                    "pageId": 3,
                 }]
             }
         }
@@ -136,13 +158,14 @@ class ShamelaRetrieverTests(unittest.TestCase):
         result = retriever.retrieve("غزوة بدر", top_k=3)
         self.assertEqual(client.called[0][0], "shamela_search")
         self.assertEqual(client.called[0][1]["query"], "غزوة بدر")
+        self.assertEqual(client.called[1], ("shamela_open", {"book_id": 23833, "page_id": 3}))
         self.assertEqual(len(result.evidence), 1)
         evidence = result.evidence[0]
         self.assertEqual(evidence.source_id, "shamela:23833")
         self.assertEqual(evidence.title, "السيرة النبوية")
         self.assertEqual(evidence.author, "ابن هشام")
         self.assertEqual(evidence.page_start, "1/3")
-        self.assertEqual(evidence.text, "نص تاريخي تجريبي")
+        self.assertEqual(evidence.text, "النص الكامل من الصفحة المفتوحة")
         self.assertTrue(evidence.provenance_complete)
         self.assertEqual(evidence.source_metadata["source_url"], "https://shamela.ws/book/23833/3")
 
