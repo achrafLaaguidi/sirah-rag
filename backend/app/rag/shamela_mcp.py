@@ -313,7 +313,8 @@ def _opened_page_record(
 
     candidates = list(_walk_records(opened))
     for candidate in candidates:
-        if _as_text(_first(candidate, "arabic", "text", "page_text", "passage", "content", "body")):
+        candidate = _flatten_record(candidate)
+        if _record_text(candidate):
             merged = dict(record)
             merged.update(candidate)
             # Preserve nested citation and page-navigation data from the response.
@@ -377,14 +378,22 @@ def _flatten_record(record: Mapping[str, Any]) -> dict[str, Any]:
     return flattened
 
 
+def _first_text(record: Mapping[str, Any], *keys: str) -> str | None:
+    for key in keys:
+        candidate = _as_text(record.get(key))
+        if candidate:
+            return candidate
+    return None
+
+
 def _record_text(record: Mapping[str, Any]) -> str | None:
-    return _as_text(_first(
+    return _first_text(
         record,
         "arabic", "text", "page_text", "passage", "passage_text",
         "matched_text", "match_text", "snippet", "excerpt", "highlight",
         "content_text", "page_content", "content", "preview", "body",
         "text_content", "matchedText", "pageText",
-    ))
+    )
 
 
 def _debug_shape(value: Any, *, limit: int = 1400) -> dict[str, Any]:
@@ -528,20 +537,20 @@ class ShamelaMCPRetriever:
                 continue
             original_record = _flatten_record(original_record)
             initial_text = _record_text(original_record)
-            initial_title = _as_text(_first(
+            initial_title = _first_text(
                 original_record, "book_title", "bookTitle", "book_name",
-                "book", "title", "name",
-            ))
+                "title", "name", "book",
+            )
             if not initial_text or not initial_title:
                 continue
             record, open_status = _opened_page_record(self.client, tools, original_record)
             record = _flatten_record(record)
             open_statuses.append(open_status)
             text = _record_text(record)
-            title = _as_text(_first(
-                record, "book_title", "bookTitle", "book_name", "book", "title", "name"
-            ))
-            author = _as_text(_first(record, "author", "author_name", "authorName"))
+            title = _first_text(
+                record, "book_title", "bookTitle", "book_name", "title", "name", "book"
+            )
+            author = _first_text(record, "author", "author_name", "authorName")
             if not text or not title:
                 continue
             book_id = _first(record, "bookId", "book_id", "bookID", "id_book")
