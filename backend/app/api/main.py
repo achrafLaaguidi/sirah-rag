@@ -83,7 +83,7 @@ def create_app(
         if callable(close):
             close()
 
-    application.add_event_handler("shutdown", close_retrieval_provider)
+    application.router.on_shutdown.append(close_retrieval_provider)
     return application
 
 
