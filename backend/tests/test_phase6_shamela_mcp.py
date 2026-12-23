@@ -15,6 +15,7 @@ from backend.app.rag.shamela_mcp import (
     ShamelaMCPConfig,
     ShamelaMCPError,
     ShamelaMCPRetriever,
+    _query_argument,
 )
 
 
@@ -197,6 +198,42 @@ class ShamelaRetrieverTests(unittest.TestCase):
             retriever.retrieve("query", filters={"volume": 1})
         with self.assertRaises(ShamelaMCPError):
             retriever.retrieve("query", top_k=0)
+
+    def test_keywords_array_schema_receives_list_of_search_phrases(self):
+        tool = {
+            "name": "shamela_find",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "keywords": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "minItems": 1,
+                    },
+                },
+                "required": ["keywords"],
+            },
+        }
+
+        self.assertEqual(
+            _query_argument(tool, "غزوة بدر", 5),
+            {"keywords": ["غزوة بدر"]},
+        )
+
+    def test_unsupported_search_query_array_item_type_fails_safely(self):
+        tool = {
+            "name": "shamela_find",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "keywords": {"type": "array", "items": {"type": "integer"}},
+                },
+                "required": ["keywords"],
+            },
+        }
+
+        with self.assertRaises(ShamelaMCPError):
+            _query_argument(tool, "غزوة بدر", 5)
 
 
 class ShamelaFindAndOpenFlowTests(unittest.TestCase):
