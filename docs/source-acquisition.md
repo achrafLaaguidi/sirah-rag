@@ -17,9 +17,11 @@ edition and applicable rights have been checked.
    work, translation, introduction, annotations, scans, and digital copy.
 3. Treat freely viewable or downloadable files as access, not as evidence of
    permission to reuse, process, or redistribute.
-4. Do not scrape websites, bypass access controls, or automatically download
-   books. Obtain content manually through a lawful route and only after the
-   intended use is permitted.
+4. Do not scrape websites or bypass access controls. The optional
+   `scripts/acquire_sources.py` tool only uses a cataloged direct HTTP(S) URL
+   after the exact source's rights are cleared and its acquisition status is
+   explicitly set to `available`. It does not add cookies, credentials, or
+   access-control workarounds.
 5. If rights, terms, or provenance remain unclear, do not acquire or ingest
    the file; leave the record marked `not_verified`.
 
@@ -36,6 +38,18 @@ reference, not proof of permission. `access_date` records an actual catalog or
 source review date; use `unknown` until one is recorded. Do not use a search
 result or a catalog aggregator as rights clearance. `copyright_status` and
 `verification_status` must say what is known, not what is hoped to be true.
+The optional `acquisition` object records discovery and direct-file URLs,
+availability, file format, local path, download date, checksum, edition-match
+status, and notes. A direct-file URL or an `available` status alone is not
+rights clearance.
+
+The acquisition command writes books and its report only under ignored
+`data/raw/` paths. It validates HTTP(S), response status and content type,
+PDF/TXT signatures, UTF-8 text, optional SHA-256, and file size; it writes
+atomically, refuses overwrites, reuses identical files, retries transient
+failures, and resumes only when the server confirms the requested byte range.
+HTTP 403 and other access denials are reported; the downloader does not retry
+them or attempt to bypass them. Only PDF and UTF-8 TXT are supported.
 
 The ingestion gate requires an explicitly cleared rights status in both the
 source catalog and the document record, and `rights_verified` in the source
@@ -91,11 +105,17 @@ visible and be escalated for human review.
 
 The initial catalog includes eight classical candidates. Turath book pages were
 reviewed on 2026-12-22 and their listed edition, publisher, publication-date,
-and volume details were recorded where supplied. Those entries remain
-`partially_verified` pending comparison with publisher or established library
-records. The pages provide no rights clearance for reuse of the listed modern
-editions or hosted scans, so all `copyright_status` values remain
-`not_verified`. The subject matter does not change this rights analysis. No
-source has been downloaded or approved for ingestion. Before processing, match
-each candidate to an authoritative bibliographic record and independently
-establish permissions for the exact edition and intended use.
+and volume details were recorded where supplied. On 2026-12-23, a direct PDF
+link for volume 1 was found on each page and recorded in the source catalog.
+Read-only HEAD requests to all eight direct-file URLs returned HTTP 403 from
+this environment. No file was fetched, no 403 was bypassed, and edition match
+therefore remains `unknown`. Internet Archive searches found candidate
+catalog records but did not establish rights for a specific matching edition.
+
+All eight acquisition records are `requires_manual_access`; none is
+`downloaded`. All source entries remain `partially_verified` with
+`copyright_status: not_verified`. The pages provide no rights clearance for
+reuse of their modern editions or hosted scans. Before processing, match each
+candidate to an authoritative bibliographic record and independently establish
+permissions for the exact edition and intended use. No real documents,
+extracted pages, chunks, or vector records have been created.

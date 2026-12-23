@@ -2,10 +2,12 @@
 
 ## Status and rights gate
 
-The pipeline handles a manually obtained `.pdf` with selectable text or a
-UTF-8 `.txt` file. It does not download content, scrape sites, perform OCR, or
-approve a source's rights. Before use, verify the exact edition and usage
-rights as described in [source-acquisition.md](./source-acquisition.md).
+The pipeline handles a `.pdf` with selectable text or a UTF-8 `.txt` file. The
+optional acquisition CLI can download cataloged files only after rights and
+ordinary host access are explicitly cleared; it does not scrape sites, bypass
+access controls, perform OCR, or approve a source's rights. Before use, verify
+the exact edition and usage rights as described in
+[source-acquisition.md](./source-acquisition.md).
 
 Both the source catalog and document metadata must explicitly record a cleared
 status (`public_domain_verified`, `license_verified`, `permission_granted`, or
@@ -76,6 +78,21 @@ loaded lazily on the first `embed()` call, not by imports or unit tests. Use
 Google Colab and Google Drive for model weights, large corpora, and durable
 generated artifacts. Keep model and data paths configurable with the
 environment variables documented in the README.
+
+After confirming rights for the exact edition and confirming the host permits
+ordinary downloads, set the source's catalog `copyright_status` and
+`verification_status` to evidence-backed cleared values, set
+`acquisition.download_status` to `available`, and run:
+
+```sh
+python3 scripts/acquire_sources.py --source-id ibn_hisham_sirah
+```
+
+The command records a local report at `data/raw/acquisition-report.json` and
+stores files under `data/raw/downloaded_books/`. These paths are ignored by
+Git. A source marked `requires_manual_access`, including any direct link that
+returns HTTP 403, is not fetched. The current eight catalog entries are not
+rights-cleared and must not be passed to ingestion.
 
 ## Known limitations
 

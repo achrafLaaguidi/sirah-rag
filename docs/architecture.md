@@ -9,11 +9,18 @@ these services through a FastAPI backend. A frontend is still out of scope.
 The source catalog remains a research index: only inputs with explicitly
 verified usage rights may be ingested.
 
+Phase 6 work adds cataloged acquisition metadata and opt-in local validation
+tools, but no real book has been acquired, indexed, or evaluated. The current
+Turath direct-file checks returned HTTP 403 from this environment, and all
+catalog rights remain unverified. The Colab inference notebook is a template,
+not a validated live deployment.
+
 ## Logical components
 
 1. **Source catalog and rights review** — register candidates using
    `data/schemas/source.schema.json`; verify exact editions and rights before
-   acquisition.
+   acquisition. The acquisition CLI requires rights clearance and ordinary
+   access before using a configured direct URL.
 2. **Extraction and provenance** — extract selectable text from UTF-8 TXT and
    PDF while retaining page locations and a raw extraction record.
 3. **Cleaning and chunking** — normalize Unicode and whitespace conservatively,

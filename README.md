@@ -53,6 +53,17 @@ clear, traceable citations.
 - Configurable process-local conversation and message limits, LRU capacity
   eviction, complete-exchange retention, and thread-safe history operations.
 
+## Phase 6 progress — real corpus and live integration
+
+Phase 6 is **not complete**. Acquisition metadata and a rights-gated downloader,
+corpus inspection, and opt-in local HTTP evaluation tooling are being added.
+The eight catalog pages list direct volume-1 PDFs, but each direct host returned
+HTTP 403 to read-only checks in this environment. No book was downloaded,
+rights-cleared, extracted, embedded, or indexed; no real retrieval metrics or
+Colab inference have been measured. See
+[docs/real-corpus-and-live-validation.md](docs/real-corpus-and-live-validation.md)
+for exact links, status, commands, and prerequisites.
+
 ## Planned features
 
 - A web interface.
@@ -181,17 +192,21 @@ to `.env`, then set `LLM_API_URL` to the endpoint's base URL (for example
 needed. Never commit `.env`; keep the API key in a local environment or secret
 manager. CI uses mocks and does not contact a live service.
 
-For Google Colab, start the user's compatible API server in Colab, expose its
-HTTP endpoint through an authorized tunnel, and set that temporary base URL
-in the backend's local environment. Colab runtimes and tunnel URLs can expire
-or change; reconnect and update local configuration when that happens. Do not
-put API keys or tunnel credentials in notebooks, source, or this example
-configuration. Review Darija quality manually with the synthetic language
-fixtures and trusted human reviewers; no real Colab or Darija quality
-evaluation is claimed.
+For Google Colab, use
+[notebooks/sirah_llm_inference.ipynb](notebooks/sirah_llm_inference.ipynb) as
+an opt-in temporary Qwen2.5 inference-server template. The notebook and live
+smoke tests have not been run in Colab. Store API and tunnel tokens only in
+Colab Secrets. Colab runtimes and tunnel URLs can expire or change; reconnect
+and update local configuration when that happens. Do not put keys in notebook
+source, output, or `.env.example`. Review Darija quality manually; no real
+Colab, historical grounding, or language-quality evaluation is claimed.
 
 See [docs/answer-generation.md](docs/answer-generation.md) for request,
 evidence, citation, retry, and limitation details.
+
+For the current catalog access state and reproducible acquisition, indexing,
+corpus-statistics, retrieval-evaluation, and live HTTP commands, see
+[docs/real-corpus-and-live-validation.md](docs/real-corpus-and-live-validation.md).
 
 ## Continuous integration
 

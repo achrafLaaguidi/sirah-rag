@@ -31,6 +31,7 @@ class ScaffoldTests(unittest.TestCase):
             "notebooks/04_vector_index.ipynb",
             "notebooks/05_retrieval_evaluation.ipynb",
             "notebooks/06_rag_pipeline.ipynb",
+            "notebooks/sirah_llm_inference.ipynb",
             "scripts/prepare_data.py",
             "scripts/export_corpus.py",
             "configs/settings.yaml",
@@ -63,7 +64,7 @@ class ScaffoldTests(unittest.TestCase):
 
     def test_notebooks_are_valid_and_phase2_examples_compile(self) -> None:
         notebooks = sorted((ROOT / "notebooks").glob("*.ipynb"))
-        self.assertEqual(len(notebooks), 7)
+        self.assertEqual(len(notebooks), 8)
         phase2_notebooks = {
             "01_document_ingestion.ipynb",
             "02_chunking.ipynb",

@@ -63,6 +63,71 @@
     },
     "reliability_notes": {"$ref": "#/$defs/knownText"},
     "copyright_status": {"$ref": "#/$defs/unknownableText"},
+    "acquisition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "discovery_url",
+        "direct_download_url",
+        "local_file",
+        "file_format",
+        "download_status",
+        "download_date",
+        "sha256",
+        "edition_match",
+        "notes"
+      ],
+      "properties": {
+        "discovery_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[A-Za-z0-9.-]+(?::[0-9]+)?(?:[/?#]|$)"
+        },
+        "direct_download_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://[A-Za-z0-9.-]+(?::[0-9]+)?(?:[/?#]|$)"
+            },
+            {"type": "null"}
+          ]
+        },
+        "local_file": {"type": ["string", "null"]},
+        "file_format": {
+          "anyOf": [
+            {"enum": ["pdf", "txt", "epub"]},
+            {"type": "null"}
+          ]
+        },
+        "download_status": {
+          "enum": [
+            "not_checked",
+            "available",
+            "downloaded",
+            "failed",
+            "not_available",
+            "requires_manual_access"
+          ]
+        },
+        "download_date": {
+          "anyOf": [
+            {"type": "string", "format": "date"},
+            {"type": "null"}
+          ]
+        },
+        "sha256": {
+          "anyOf": [
+            {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            {"type": "null"}
+          ]
+        },
+        "edition_match": {
+          "enum": ["unknown", "matches", "does_not_match"]
+        },
+        "notes": {"type": "string", "minLength": 1}
+      }
+    },
     "source_url": {
       "anyOf": [
         {

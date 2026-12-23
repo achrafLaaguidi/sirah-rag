@@ -223,15 +223,37 @@ is not a passing check.
     versions and records remaining limitations without claiming broader
     compatibility than the checks establish.
 
-## Phase 6 — Web interface
+## Phase 6 — Real corpus and live RAG integration
 
-- **Objective:** Deliver a usable Arabic/French interface for questions,
-  citations, and educational content generation.
-- **Dependencies:** Phase 5.
+- **Objective:** Acquire only rights-cleared editions, exercise the existing
+  extraction-to-Qdrant pipeline on real documents, and validate grounded
+  multilingual API behavior with a temporary remote model.
+- **Dependencies:** Phase 5.1 complete; exact-edition reuse rights and
+  ordinary file access independently verified; authorized Colab runtime and
+  temporary endpoint available for live inference.
 - **Acceptance criteria:**
-  - Core user flows work accessibly in all supported languages (Arabic,
-    French, and Moroccan Darija).
-  - Citations can be inspected and interface behavior is tested.
+  - Acquisition metadata records a direct source, file, edition match,
+    checksum, and truthful status for each attempted catalog entry.
+  - Only rights-cleared source/document pairs pass the ingestion gate; source
+    files and restricted derivatives remain outside Git.
+  - PDF/TXT extraction, Arabic text preservation, chunk metadata, real BGE-M3
+    embeddings, Qdrant persistence, and incremental re-indexing are verified
+    on an actual permitted corpus.
+  - Human-reviewed retrieval judgments produce real Recall@K, Precision@K,
+    MRR, and Hit Rate results, clearly scoped to acquired editions and content.
+  - The temporary Colab model endpoint is authenticated and compatible with
+    the existing remote client; Arabic, Darija, French, English, timeout,
+    invalid-token, and health checks are actually run and recorded.
+  - An opt-in local HTTP workflow records real retrieval/citation/latency
+    results and requires human review for evidence support.
+  - No historical accuracy or broad corpus-coverage claim is made beyond the
+    acquired, evaluated material.
+  - No frontend or Phase 7 content-generation workflow is included.
+
+The eight candidate Turath pages have direct PDF links for volume 1, but the
+file host returned HTTP 403 to read-only checks from this environment. No file
+was downloaded; all eight candidates remain rights-unverified. Phase 6 remains
+blocked until a permitted corpus and live Colab runtime are available.
 
 ## Phase 7 — Educational content generation
 

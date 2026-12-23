@@ -27,6 +27,19 @@ sources:
     source_url: https://turath.io/book/23833
     access_date: "2026-12-22"
     verification_status: partially_verified
+    acquisition:
+      discovery_url: https://turath.io/book/23833
+      direct_download_url: https://files.turath.io/pdf/shamela/01_30626.pdf
+      local_file: null
+      file_format: pdf
+      download_status: requires_manual_access
+      download_date: null
+      sha256: null
+      edition_match: unknown
+      notes: >-
+        The page lists this as volume 1 of the 1955 edition. A read-only HEAD
+        request to the direct file returned HTTP 403 from this environment.
+        No file was downloaded or inspected; rights remain not_verified.
 
   - source_id: ibn_sad_tabaqat
     title_ar: الطبقات الكبرى
@@ -47,6 +60,19 @@ sources:
     source_url: https://turath.io/book/146
     access_date: "2026-12-22"
     verification_status: partially_verified
+    acquisition:
+      discovery_url: https://turath.io/book/146
+      direct_download_url: https://files.turath.io/pdf//tisaadkhnj/tisaad01.pdf
+      local_file: null
+      file_format: pdf
+      download_status: requires_manual_access
+      download_date: null
+      sha256: null
+      edition_match: unknown
+      notes: >-
+        The page lists this as volume 1 of the 2001 edition. A read-only HEAD
+        request to the direct file returned HTTP 403 from this environment.
+        No file was downloaded or inspected; rights remain not_verified.
 
   - source_id: al_tabari_history
     title_ar: تاريخ الطبري
@@ -67,6 +93,20 @@ sources:
     source_url: https://turath.io/book/9783
     access_date: "2026-12-22"
     verification_status: partially_verified
+    acquisition:
+      discovery_url: https://turath.io/book/9783
+      direct_download_url: >-
+        https://files.turath.io/pdf/%D8%A7%D9%84%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE/%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE%20%D8%A7%D9%84%D8%B7%D8%A8%D8%B1%D9%8A%20%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE%20%D8%A7%D9%84%D8%B1%D8%B3%D9%84%20%D9%88%D8%A7%D9%84%D9%85%D9%84%D9%88%D9%83%20-%20%D8%B7%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%B1%D9%81%201-11/trm01.pdf
+      local_file: null
+      file_format: pdf
+      download_status: requires_manual_access
+      download_date: null
+      sha256: null
+      edition_match: unknown
+      notes: >-
+        The page lists this as volume 1 of the 1967 edition. A read-only HEAD
+        request to the direct file returned HTTP 403 from this environment.
+        No file was downloaded or inspected; rights remain not_verified.
 
   - source_id: ibn_kathir_al_bidaya
     title_ar: البداية والنهاية
@@ -87,6 +127,20 @@ sources:
     source_url: https://turath.io/book/4445
     access_date: "2026-12-22"
     verification_status: partially_verified
+    acquisition:
+      discovery_url: https://turath.io/book/4445
+      direct_download_url: https://files.turath.io/pdf/shamela/bn01.pdf
+      local_file: null
+      file_format: pdf
+      download_status: requires_manual_access
+      download_date: null
+      sha256: null
+      edition_match: unknown
+      notes: >-
+        The page lists this as volume 1 of the 1417-1420 AH edition. A
+        read-only HEAD request to the direct file returned HTTP 403 from this
+        environment. No file was downloaded or inspected; rights remain
+        not_verified.
 
   - source_id: ibn_al_qayyim_zad_al_maad
     title_ar: زاد المعاد
@@ -107,6 +161,20 @@ sources:
     source_url: https://turath.io/book/21713
     access_date: "2026-12-22"
     verification_status: partially_verified
+    acquisition:
+      discovery_url: https://turath.io/book/21713
+      direct_download_url: >-
+        https://files.turath.io/pdf/%D9%83%D8%AA%D8%A8%20%D8%A7%D8%A8%D9%86%20%D8%A7%D9%84%D9%82%D9%8A%D9%85/%D8%B2%D8%A7%D8%AF%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%AF%20%D9%81%D9%8A%20%D9%87%D8%AF%D9%8A%20%D8%AE%D9%8A%D8%B1%20%D8%A7%D9%84%D8%B9%D8%A8%D8%A7%D8%AF%20-%20%D8%A7%D8%A8%D9%86%20%D8%A7%D9%84%D9%82%D9%8A%D9%85%20-%20%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B1%D9%86%D8%A7%D8%A4%D9%88%D8%B7%20%20-%20%D8%B7%20%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D9%84%D8%A9%201-6%20%D8%BA%D9%8A%D8%B1%20%D9%85%D9%84%D9%88%D9%86/01_37672.pdf
+      local_file: null
+      file_format: pdf
+      download_status: requires_manual_access
+      download_date: null
+      sha256: null
+      edition_match: unknown
+      notes: >-
+        The page lists this as volume 1 of the 1996 edition. A read-only HEAD
+        request to the direct file returned HTTP 403 from this environment.
+        No file was downloaded or inspected; rights remain not_verified.
 
   - source_id: sahih_al_bukhari
     title_ar: صحيح البخاري
@@ -128,6 +196,20 @@ sources:
     source_url: https://turath.io/book/1681
     access_date: "2026-12-22"
     verification_status: partially_verified
+    acquisition:
+      discovery_url: https://turath.io/book/1681
+      direct_download_url: https://files.turath.io/pdf//bksultanya/01_54495.pdf
+      local_file: null
+      file_format: pdf
+      download_status: requires_manual_access
+      download_date: null
+      sha256: null
+      edition_match: unknown
+      notes: >-
+        The page lists this as volume 1 of the 1311 AH Sultanian edition. A
+        read-only HEAD request to the direct file returned HTTP 403 from this
+        environment. No file was downloaded or inspected; rights remain
+        not_verified.
 
   - source_id: sahih_muslim
     title_ar: صحيح مسلم
@@ -149,6 +231,20 @@ sources:
     source_url: https://turath.io/book/711
     access_date: "2026-12-22"
     verification_status: partially_verified
+    acquisition:
+      discovery_url: https://turath.io/book/711
+      direct_download_url: https://files.turath.io/pdf//shmslmtawq/01_133864.pdf
+      local_file: null
+      file_format: pdf
+      download_status: requires_manual_access
+      download_date: null
+      sha256: null
+      edition_match: unknown
+      notes: >-
+        The page lists this as volume 1 of the 1334 AH print edition. A
+        read-only HEAD request to the direct file returned HTTP 403 from this
+        environment. No file was downloaded or inspected; rights remain
+        not_verified.
 
   - source_id: al_bayhaqi_dalail_al_nubuwwa
     title_ar: دلائل النبوة
@@ -169,3 +265,16 @@ sources:
     source_url: https://turath.io/book/7478
     access_date: "2026-12-22"
     verification_status: partially_verified
+    acquisition:
+      discovery_url: https://turath.io/book/7478
+      direct_download_url: https://files.turath.io/pdf/shamela/01_100511.pdf
+      local_file: null
+      file_format: pdf
+      download_status: requires_manual_access
+      download_date: null
+      sha256: null
+      edition_match: unknown
+      notes: >-
+        The page lists this as volume 1 of the 1985 edition. A read-only HEAD
+        request to the direct file returned HTTP 403 from this environment.
+        No file was downloaded or inspected; rights remain not_verified.
