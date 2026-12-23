@@ -55,7 +55,7 @@ clear, traceable citations.
 
 ## Implemented in Phase 6
 
-- Optional read-only remote Shamela MCP retrieval, selected with `RETRIEVAL_PROVIDER=shamela`, while preserving local Qdrant as the default provider.
+- Read-only remote Shamela MCP retrieval as the default provider; local/remote Qdrant remains available by setting `RETRIEVAL_PROVIDER=qdrant`.
 - Runtime MCP tool discovery, schema-aware search invocation, bounded passage mapping, and source provenance preservation. No complete books are downloaded or mirrored.
 
 ## Implemented in Phase 7
@@ -200,7 +200,7 @@ configuration. Review Darija quality manually with the synthetic language
 fixtures and trusted human reviewers; no real Colab or Darija quality
 evaluation is claimed.
 
-For remote Shamela retrieval, set `RETRIEVAL_PROVIDER=shamela`; the endpoint and bounded request settings are documented in `.env.example` and [docs/retrieval.md](docs/retrieval.md). The default remains `qdrant`. The Shamela adapter is read-only, uses runtime tool discovery, and does not export complete books.
+Remote Shamela retrieval is the default (`RETRIEVAL_PROVIDER=shamela`); the endpoint and bounded request settings are documented in `.env.example` and [docs/retrieval.md](docs/retrieval.md). To opt into local/remote Qdrant with BGE-M3, set `RETRIEVAL_PROVIDER=qdrant`. The Shamela adapter is read-only, uses runtime tool discovery, and does not export complete books.
 
 See [docs/answer-generation.md](docs/answer-generation.md) for request,
 evidence, citation, retry, and limitation details.

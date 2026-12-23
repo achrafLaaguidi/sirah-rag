@@ -126,6 +126,9 @@ def _configured_client() -> Iterator[
         root = Path(temporary_directory)
         catalog_path = _synthetic_catalog_path(root)
         environment = {
+            # These end-to-end cases intentionally exercise the Qdrant path.
+            # Shamela is the application default and is covered by dedicated tests.
+            "RETRIEVAL_PROVIDER": "qdrant",
             "SOURCE_CATALOG_PATH": str(catalog_path),
             "PROCESSED_DATA_DIR": str(root / "processed"),
             "CHUNKS_DATA_DIR": str(root / "chunks"),

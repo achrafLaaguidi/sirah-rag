@@ -232,7 +232,7 @@ is not a passing check.
   - Search requests are bounded, read-only, and use only advertised tool schemas. Unsupported required arguments fail closed.
   - Returned Arabic passages and available book, author, edition, volume, printed-page, and source URL metadata are mapped to the existing evidence contract; missing values remain unknown.
   - The existing answer-generation, evidence-boundary, and citation-validation layers are reused unchanged.
-  - Qdrant remains available and is the default unless `RETRIEVAL_PROVIDER=shamela` is explicitly selected.
+  - Shamela MCP is the default provider; Qdrant remains available as an explicit opt-in with `RETRIEVAL_PROVIDER=qdrant`.
   - Tests use mocked MCP responses; live integration status is reported separately and is never inferred from unit tests.
   - No full-book download, corpus mirroring, persistent remote-content cache, or unauthorized redistribution is introduced.
 
