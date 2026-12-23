@@ -24,9 +24,7 @@ python3 -m pip install -r requirements.txt
 uvicorn backend.app.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-The API does not download BGE-M3 weights at startup. Set `RETRIEVAL_PROVIDER=shamela` to use remote Shamela MCP retrieval; `qdrant` remains the default. Query embedding weights
-load only when a chat request needs retrieval. A configured Qdrant index and a
-valid OpenAI-compatible remote LLM endpoint are required for an answer. Health
+The API does not download BGE-M3 weights at startup. Remote Shamela MCP retrieval is the default provider; set `RETRIEVAL_PROVIDER=qdrant` to opt into local/remote Qdrant retrieval. Shamela mode does not load BGE-M3 or require a Qdrant index. Qdrant mode loads query embeddings only when a chat request needs retrieval. Both modes require a valid OpenAI-compatible remote LLM endpoint for answer generation. Health
 status never includes endpoint credentials or keys.
 
 Interactive OpenAPI documentation is available at `/docs`, ReDoc at `/redoc`,
@@ -119,7 +117,7 @@ HTTP errors:
 - `413`: request body exceeds `API_MAX_REQUEST_BYTES`.
 - `422`: invalid/empty question, unsupported language, or invalid `top_k`.
 - `502`: remote model returned a response that failed grounding validation.
-- `503`: retrieval, embedding, Qdrant, or remote answer service is unavailable.
+- `503`: Shamela MCP, Qdrant/embedding (when Qdrant is selected), or remote answer service is unavailable.
 - `504`: remote or overall API request timeout.
 - `500`: unexpected internal error, with no exception details returned.
 
@@ -169,7 +167,7 @@ publicly without adding an appropriate access-control layer.
 | `LLM_TIMEOUT` | `180` | Per-attempt remote request timeout, capped by API timeout. |
 | `QDRANT_URL` | empty | Optional remote Qdrant URL; otherwise use configured local path. |
 | `QDRANT_API_KEY` | empty | Optional remote Qdrant credential; never commit it. |
-| `RETRIEVAL_PROVIDER` | `qdrant` | Retrieval backend: `qdrant` or remote read-only `shamela`. |
+| `RETRIEVAL_PROVIDER` | `shamela` | Retrieval backend: remote read-only `shamela` (default) or local/remote `qdrant`. |
 | `SHAMELA_MCP_URL` | `https://mcp.shamela.ws` | Shamela MCP endpoint; HTTPS only. |
 | `SHAMELA_TIMEOUT` | `30` | MCP HTTP timeout in seconds (1–120). |
 | `SHAMELA_MAX_RESULTS` | `8` | Maximum bounded passages returned per query (1–20). |
