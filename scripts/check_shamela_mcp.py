@@ -1,4 +1,4 @@
-"""Run a small, read-only live connectivity check against Shamela MCP.
+"""Run a bounded, read-only live search and page-open check against Shamela MCP.
 
 Usage: python scripts/check_shamela_mcp.py [Arabic query]
 """
@@ -12,7 +12,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.app.rag.shamela_mcp import ShamelaMCPConfig, ShamelaMCPClient, ShamelaMCPRetriever
+from backend.app.rag.shamela_mcp import (
+    ShamelaMCPClient,
+    ShamelaMCPConfig,
+    ShamelaMCPRetriever,
+)
 
 
 def main() -> int:
@@ -24,19 +28,36 @@ def main() -> int:
     client = ShamelaMCPClient(config)
     try:
         tools = client.list_tools()
-        print("MCP handshake: PASS")
+        print("MCP handshake + tools/list: PASS")
         print("Advertised tools:")
         for tool in tools:
-            print(f"- {tool['name']}: {tool.get('description', '')[:160]}")
+            print(f"- {tool['name']}: {tool.get('description', '')[:240]}")
+
         retriever = ShamelaMCPRetriever(config, client=client)
         response = retriever.retrieve(args.query, top_k=min(3, config.max_results))
-        print("\nSearch result:")
+        diagnostics = response.diagnostics
+        print("\nInitial search:")
         print(json.dumps({
+            "status": "PASS" if response.evidence else "NO_RESULTS",
             "query": args.query,
-            "provider": response.configuration.get("provider"),
-            "tool": response.configuration.get("tool"),
+            "tool": diagnostics.get("search_tool"),
             "result_count": len(response.evidence),
-            "warnings": list(response.warnings),
+        }, ensure_ascii=False, indent=2))
+
+        print("\nPage opening:")
+        print(json.dumps({
+            "open_attempts": diagnostics.get("open_attempts", 0),
+            "open_succeeded": diagnostics.get("open_succeeded", 0),
+            "open_statuses": diagnostics.get("open_statuses", []),
+            "status": (
+                "PASS" if diagnostics.get("open_succeeded", 0) > 0
+                else "NOT_VERIFIED"
+            ),
+        }, ensure_ascii=False, indent=2))
+
+        print("\nCitation and evidence metadata:")
+        print(json.dumps({
+            "citation_urls_available": diagnostics.get("citation_urls_available", 0),
             "evidence": [
                 {
                     "title": item.title,
@@ -44,12 +65,21 @@ def main() -> int:
                     "volume": item.volume,
                     "printed_page": item.page_start,
                     "source_url": item.source_metadata.get("source_url"),
-                    "preview": item.text[:180],
+                    "citation_markdown": item.source_metadata.get("citation_markdown"),
+                    "neighboring_page_ids": item.source_metadata.get("neighboring_page_ids", []),
+                    "next_cursor": item.source_metadata.get("next_cursor"),
+                    "open_status": item.source_metadata.get("open_status"),
+                    "preview": item.text[:240],
                 }
                 for item in response.evidence
             ],
+            "warnings": list(response.warnings),
         }, ensure_ascii=False, indent=2))
-        return 0 if response.evidence else 2
+        if not response.evidence:
+            return 2
+        if diagnostics.get("open_succeeded", 0) == 0:
+            return 3
+        return 0
     except Exception as exc:
         print(f"Shamela MCP check failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
