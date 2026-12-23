@@ -4,12 +4,14 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from backend.app.rag.evaluation import load_evaluation_dataset
 from scripts.inspect_corpus import collect_artifact_stats
 from scripts.validate_live_api import (
     _conversation_sequence_error,
     _validate_citations,
+    main as validate_live_api,
     validate_local_base_url,
 )
 from scripts.validate_source_catalog import validate_catalog
@@ -120,6 +122,111 @@ class Phase6CatalogAndToolingTests(unittest.TestCase):
             path.write_text(json.dumps(dataset), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "turn_index"):
                 load_evaluation_dataset(path)
+
+    def test_live_api_runner_reuses_conversation_for_followup_and_cleans_up(self) -> None:
+        dataset = {
+            "dataset_id": "live_followup",
+            "dataset_type": "human_verified",
+            "description": "Mocked HTTP contract test; not historical evaluation.",
+            "cases": [
+                {
+                    "question_id": "turn_1",
+                    "query": "first question",
+                    "language": "ary",
+                    "conversation_group": "darija_session",
+                    "turn_index": 1,
+                    "relevance_status": "human_verified",
+                    "relevant_chunk_ids": ["chunk-1"],
+                    "relevant_source_ids": ["source-1"],
+                    "evaluation_notes": "Mocked tooling test only.",
+                },
+                {
+                    "question_id": "turn_2",
+                    "query": "follow-up question",
+                    "language": "ary",
+                    "conversation_group": "darija_session",
+                    "turn_index": 2,
+                    "relevance_status": "human_verified",
+                    "relevant_chunk_ids": ["chunk-2"],
+                    "relevant_source_ids": ["source-1"],
+                    "evaluation_notes": "Mocked tooling test only.",
+                },
+            ],
+        }
+        citation = {
+            "evidence_id": "E1",
+            "chunk_id": "chunk-1",
+            "source_id": "source-1",
+            "document_id": "document-1",
+            "quote": "Retrieved passage",
+        }
+
+        class FakeResponse:
+            status_code = 200
+
+            def raise_for_status(self) -> None:
+                return None
+
+            def json(self) -> dict:
+                return {
+                    "conversation_id": "conversation-1",
+                    "answer": "Grounded test response",
+                    "status": "answered",
+                    "retrieval": {"results_count": 1, "warnings": []},
+                    "citations": [citation],
+                }
+
+        class FakeClient:
+            def __init__(self, timeout: float) -> None:
+                self.requests: list[dict] = []
+                self.deleted: list[str] = []
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args) -> None:
+                return None
+
+            def post(self, url: str, *, json: dict) -> FakeResponse:
+                self.requests.append(json)
+                return FakeResponse()
+
+            def delete(self, url: str) -> FakeResponse:
+                self.deleted.append(url)
+                response = FakeResponse()
+                response.status_code = 204
+                return response
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            dataset_path = root / "evaluation.json"
+            dataset_path.write_text(json.dumps(dataset), encoding="utf-8")
+            output_path = root / "report.json"
+            fake_client = FakeClient(timeout=210)
+            with patch(
+                "scripts.validate_live_api.httpx.Client",
+                return_value=fake_client,
+            ):
+                result = validate_live_api(
+                    [
+                        "--dataset",
+                        str(dataset_path),
+                        "--base-url",
+                        "http://127.0.0.1:8000",
+                        "--output",
+                        str(output_path),
+                    ]
+                )
+            report = json.loads(output_path.read_text(encoding="utf-8"))
+        self.assertEqual(result, 0)
+        self.assertNotIn("conversation_id", fake_client.requests[0])
+        self.assertEqual(
+            fake_client.requests[1]["conversation_id"],
+            "conversation-1",
+        )
+        self.assertEqual(len(fake_client.deleted), 1)
+        self.assertTrue(report["results"][0]["citation_valid"])
+        self.assertTrue(report["results"][1]["conversation_deleted"])
 
     def test_corpus_stats_count_chunks_and_document_reports(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
