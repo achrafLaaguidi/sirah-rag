@@ -230,24 +230,42 @@ def _tool_text(tool: Mapping[str, Any]) -> str:
     ).lower()
 
 
-def _query_argument(tool: Mapping[str, Any], query: str) -> dict[str, Any]:
+def _query_argument(tool: Mapping[str, Any], query: str, limit: int) -> dict[str, Any]:
+    """Build a search call only from fields advertised by the selected tool."""
     schema = tool.get("inputSchema", {})
     properties = schema.get("properties", {}) if isinstance(schema, dict) else {}
     required = schema.get("required", []) if isinstance(schema, dict) else []
     if not isinstance(properties, dict) or not isinstance(required, list):
         raise ShamelaMCPError("Shamela MCP advertised an invalid tool schema")
-    candidates = ("query", "q", "search", "text", "phrase", "term")
+
+    candidates = (
+        "query", "q", "search", "text", "phrase", "term", "search_term",
+        "search_text", "keyword", "keywords", "pattern", "needle",
+    )
     key = next((name for name in candidates if name in properties), None)
     if key is None:
-        raise ShamelaMCPError("no supported query argument was advertised by Shamela MCP")
+        # Some MCP servers expose a descriptive parameter name. Accept it only
+        # when the schema has exactly one required string field.
+        string_required = [
+            name for name in required
+            if isinstance(properties.get(name), dict)
+            and properties[name].get("type") == "string"
+        ]
+        if len(string_required) == 1:
+            key = string_required[0]
+    if key is None:
+        raise ShamelaMCPError("no unambiguous string query argument was advertised by Shamela MCP")
+
     arguments: dict[str, Any] = {key: query}
     for name in required:
         if name in arguments:
             continue
         prop = properties.get(name, {})
         kind = prop.get("type") if isinstance(prop, dict) else None
-        if name in {"limit", "top_k", "count", "page_size"} and kind == "integer":
-            arguments[name] = 8
+        if name in {"limit", "top_k", "count", "page_size", "max_results"} and kind == "integer":
+            arguments[name] = limit
+        elif name in {"offset", "page"} and kind == "integer":
+            arguments[name] = 0
         else:
             raise ShamelaMCPError(
                 f"Shamela MCP requires unsupported argument {name!r}; refusing to guess"
@@ -256,46 +274,56 @@ def _query_argument(tool: Mapping[str, Any], query: str) -> dict[str, Any]:
 
 
 def _page_arguments(tool: Mapping[str, Any], record: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Map returned page identifiers to the exact parameter names in tools/list."""
     schema = tool.get("inputSchema", {})
     properties = schema.get("properties", {}) if isinstance(schema, dict) else {}
     required = schema.get("required", []) if isinstance(schema, dict) else []
     if not isinstance(properties, dict) or not isinstance(required, list):
         return None
-    book_id = _first(record, "bookId", "book_id", "bookID")
-    page_id = _first(record, "pageId", "page_id", "pageID", "id")
-    if page_id is None:
-        return None
+
+    book_id = _first(record, "bookId", "book_id", "bookID", "book_id_value")
+    page_id = _first(record, "pageId", "page_id", "pageID", "page_id_value", "page")
     arguments: dict[str, Any] = {}
     for name in properties:
-        normalized = name.lower()
-        if normalized in {"book_id", "bookid"} and book_id is not None:
+        normalized = name.lower().replace("-", "_")
+        if normalized in {"book_id", "bookid", "id_book"} and book_id is not None:
             arguments[name] = book_id
-        elif normalized in {"page_id", "pageid", "page", "id"}:
+        elif normalized in {"page_id", "pageid", "id_page", "page"} and page_id is not None:
             arguments[name] = page_id
-    if any(name not in arguments for name in required):
+    if page_id is None or any(name not in arguments for name in required):
         return None
     return arguments
 
 
-def _opened_page_record(client: ShamelaMCPClient, tools: list[dict[str, Any]], record: Mapping[str, Any]) -> dict[str, Any]:
-    open_tools = [tool for tool in tools if tool.get("name") == "shamela_open"]
-    if not open_tools:
-        return dict(record)
-    arguments = _page_arguments(open_tools[0], record)
+def _opened_page_record(
+    client: ShamelaMCPClient,
+    tools: list[dict[str, Any]],
+    record: Mapping[str, Any],
+) -> tuple[dict[str, Any], str]:
+    open_tool = next((tool for tool in tools if tool.get("name") == "shamela_open"), None)
+    if open_tool is None:
+        return dict(record), "tool_unavailable"
+    arguments = _page_arguments(open_tool, record)
     if not arguments:
-        return dict(record)
+        return dict(record), "missing_page_identifiers"
     try:
-        opened = _decode_content(client.call_tool(open_tools[0]["name"], arguments))
+        opened = _decode_content(client.call_tool(open_tool["name"], arguments))
     except ShamelaMCPError:
-        return dict(record)
-    if isinstance(opened, str):
-        return {**record, "text": opened}
-    for candidate in _walk_records(opened):
-        if _as_text(_first(candidate, "arabic", "text", "passage", "content", "body")):
+        return dict(record), "call_failed"
+
+    candidates = list(_walk_records(opened))
+    for candidate in candidates:
+        if _as_text(_first(candidate, "arabic", "text", "page_text", "passage", "content", "body")):
             merged = dict(record)
             merged.update(candidate)
-            return merged
-    return dict(record)
+            # Preserve nested citation and page-navigation data from the response.
+            for key in ("citation", "neighboring_page_ids", "neighboringPageIds", "next_cursor", "nextCursor"):
+                if key in candidate:
+                    merged[key] = candidate[key]
+            return merged, "opened"
+    if isinstance(opened, str) and opened.strip():
+        return {**record, "text": opened}, "opened"
+    return dict(record), "no_page_text"
 
 
 def _decode_content(value: Any) -> Any:
@@ -327,7 +355,11 @@ def _walk_records(value: Any):
             yield from _walk_records(item)
     elif isinstance(value, dict):
         yield value
-        for key in ("results", "passages", "items", "pages", "matches", "hits", "records", "data"):
+        for key in (
+            "results", "passages", "items", "pages", "matches", "hits",
+            "records", "data", "result", "page", "metadata", "citation",
+            "source", "bibliography",
+        ):
             if key in value:
                 yield from _walk_records(value[key])
 
@@ -350,6 +382,11 @@ def _safe_source_url(value: Any) -> str | None:
     candidate = _as_text(value)
     if candidate is None:
         return None
+    # citation.markdown may contain the canonical page link rather than a
+    # separate URL field. Extract only an explicit HTTPS Shamela link.
+    markdown_match = re.search(r"\]\((https://[^)\s]+)\)", candidate)
+    if markdown_match:
+        candidate = markdown_match.group(1)
     parsed = urlsplit(candidate)
     host = (parsed.hostname or "").lower()
     if (
@@ -361,6 +398,24 @@ def _safe_source_url(value: Any) -> str | None:
     ):
         return None
     return candidate
+
+
+def _citation_markdown(record: Mapping[str, Any]) -> str | None:
+    citation = record.get("citation")
+    if isinstance(citation, Mapping):
+        return _as_text(citation.get("markdown"))
+    if isinstance(citation, str):
+        return _as_text(citation)
+    return _as_text(record.get("citation_markdown"))
+
+
+def _navigation_metadata(record: Mapping[str, Any]) -> dict[str, Any]:
+    neighbors = _first(record, "neighboring_page_ids", "neighboringPageIds", "neighbor_pages", "neighborPages")
+    cursor = _first(record, "next_cursor", "nextCursor", "cursor")
+    return {
+        "neighboring_page_ids": neighbors if isinstance(neighbors, (list, tuple)) else [],
+        "next_cursor": cursor if isinstance(cursor, str) and cursor else None,
+    }
 
 
 class ShamelaMCPRetriever:
@@ -393,29 +448,36 @@ class ShamelaMCPRetriever:
         if not isinstance(top_k, int) or isinstance(top_k, bool) or not 1 <= top_k <= 20:
             raise ShamelaMCPError("top_k must be between 1 and 20")
         tools = self.client.list_tools()
+        # The server explicitly documents shamela_find as the first-call tool;
+        # shamela_find_scoped is reserved for a later, constrained follow-up.
+        find_tool = next((tool for tool in tools if tool.get("name") == "shamela_find"), None)
         search_tools = [
             tool for tool in tools
             if any(token in _tool_text(tool) for token in ("search", "find"))
             and any(
                 name in tool.get("inputSchema", {}).get("properties", {})
-                for name in ("query", "q", "search", "text", "phrase", "term")
+                for name in (
+                    "query", "q", "search", "text", "phrase", "term", "search_term",
+                    "search_text", "keyword", "keywords", "pattern", "needle",
+                )
             )
         ]
-        if not search_tools:
-            raise ShamelaMCPError("Shamela MCP did not advertise a compatible search tool")
-        search_tools.sort(
-            key=lambda tool: (
-                0 if tool["name"] == "shamela_find" else 1,
-                0 if "search" in tool["name"].lower() else 1,
-                tool["name"],
-            )
-        )
-        search_tool = search_tools[0]
-        arguments = _query_argument(search_tool, normalized)
-        for name, prop in search_tool["inputSchema"].get("properties", {}).items():
-            if name in {"limit", "top_k", "count", "page_size"}:
-                if prop.get("type") == "integer":
-                    arguments[name] = min(top_k, self.config.max_results)
+        if find_tool is not None:
+            # Prefer the documented initial-search tool even if another search
+            # tool has a more conventional schema; schema validation remains strict.
+            search_tool = find_tool
+        else:
+            search_tools = [tool for tool in search_tools if tool.get("name") != "shamela_find_scoped"]
+            if not search_tools:
+                raise ShamelaMCPError("Shamela MCP did not advertise a compatible initial search tool")
+            search_tools.sort(key=lambda tool: (0 if "search" in tool["name"].lower() else 1, tool["name"]))
+            search_tool = search_tools[0]
+
+        arguments = _query_argument(search_tool, normalized, min(top_k, self.config.max_results))
+        for name, prop in search_tool.get("inputSchema", {}).get("properties", {}).items():
+            if name in {"limit", "top_k", "count", "page_size", "max_results"} and prop.get("type") == "integer":
+                arguments[name] = min(top_k, self.config.max_results)
+
         result = _decode_content(self.client.call_tool(search_tool["name"], arguments))
         records = list(_walk_records(result))
         evidence: list[Evidence] = []
@@ -423,10 +485,12 @@ class ShamelaMCPRetriever:
         warnings: list[str] = [
             "Shamela MCP is a remote lexical retrieval source; similarity is not an authenticity judgment."
         ]
+        open_statuses: list[str] = []
         for original_record in records:
             if not isinstance(original_record, dict):
                 continue
-            record = _opened_page_record(self.client, tools, original_record)
+            record, open_status = _opened_page_record(self.client, tools, original_record)
+            open_statuses.append(open_status)
             text = _as_text(_first(
                 record, "arabic", "text", "page_text", "passage", "snippet", "excerpt", "content", "preview", "body"
             ))
@@ -436,7 +500,10 @@ class ShamelaMCPRetriever:
                 continue
             book_id = _first(record, "bookId", "book_id", "bookID", "id")
             page_id = _first(record, "pageId", "page_id", "pageID", "page")
-            source_url = _safe_source_url(_first(record, "sourceUrl", "source_url", "pageUrl", "page_url", "url", "link"))
+            citation_markdown = _citation_markdown(record)
+            source_url = _safe_source_url(_first(
+                record, "sourceUrl", "source_url", "pageUrl", "page_url", "url", "link"
+            )) or _safe_source_url(citation_markdown)
             printed_page = _first(record, "printedPage", "printed_page", "page_number")
             stable_book = str(book_id) if book_id is not None else hashlib.sha256(title.encode()).hexdigest()[:12]
             stable_page = str(page_id) if page_id is not None else hashlib.sha256(
@@ -463,6 +530,9 @@ class ShamelaMCPRetriever:
                 "page_id": page_id,
                 "printed_page": printed_page,
                 "source_url": source_url,
+                "citation_markdown": citation_markdown,
+                **_navigation_metadata(record),
+                "open_status": open_status,
                 "edition": edition,
                 "publisher": publisher,
                 "editor": editor,
@@ -516,6 +586,12 @@ class ShamelaMCPRetriever:
                 "tools_discovered": len(tools),
                 "search_tool": search_tool["name"],
                 "returned_results": len(evidence),
+                "open_attempts": len(open_statuses),
+                "open_succeeded": open_statuses.count("opened"),
+                "open_statuses": open_statuses[: min(len(open_statuses), 20)],
+                "citation_urls_available": sum(
+                    1 for item in evidence if item.source_metadata.get("source_url")
+                ),
             },
             warnings=tuple(warnings),
         )
