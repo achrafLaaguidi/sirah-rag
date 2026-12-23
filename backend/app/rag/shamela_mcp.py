@@ -286,7 +286,10 @@ def _opened_page_record(client: ShamelaMCPClient, tools: list[dict[str, Any]], r
     arguments = _page_arguments(open_tools[0], record)
     if not arguments:
         return dict(record)
-    opened = _decode_content(client.call_tool(open_tools[0]["name"], arguments))
+    try:
+        opened = _decode_content(client.call_tool(open_tools[0]["name"], arguments))
+    except ShamelaMCPError:
+        return dict(record)
     if isinstance(opened, str):
         return {**record, "text": opened}
     for candidate in _walk_records(opened):
@@ -326,7 +329,7 @@ def _walk_records(value: Any):
             yield from _walk_records(item)
     elif isinstance(value, dict):
         yield value
-        for key in ("results", "passages", "items", "pages", "matches", "data"):
+        for key in ("results", "passages", "items", "pages", "matches", "hits", "records", "data"):
             if key in value:
                 yield from _walk_records(value[key])
 
@@ -427,15 +430,15 @@ class ShamelaMCPRetriever:
                 continue
             record = _opened_page_record(self.client, tools, original_record)
             text = _as_text(_first(
-                record, "arabic", "text", "passage", "snippet", "excerpt", "content", "preview", "body"
+                record, "arabic", "text", "page_text", "passage", "snippet", "excerpt", "content", "preview", "body"
             ))
-            title = _as_text(_first(record, "book", "book_title", "title", "name"))
-            author = _as_text(_first(record, "author", "author_name"))
+            title = _as_text(_first(record, "book", "book_title", "bookTitle", "book_name", "title", "name"))
+            author = _as_text(_first(record, "author", "author_name", "authorName"))
             if not text or not title:
                 continue
             book_id = _first(record, "bookId", "book_id", "bookID", "id")
             page_id = _first(record, "pageId", "page_id", "pageID", "page")
-            source_url = _safe_source_url(_first(record, "sourceUrl", "source_url", "url", "link"))
+            source_url = _safe_source_url(_first(record, "sourceUrl", "source_url", "pageUrl", "page_url", "url", "link"))
             printed_page = _first(record, "printedPage", "printed_page", "page_number")
             stable_book = str(book_id) if book_id is not None else hashlib.sha256(title.encode()).hexdigest()[:12]
             stable_page = str(page_id) if page_id is not None else hashlib.sha256(
