@@ -350,18 +350,54 @@ def _decode_content(value: Any) -> Any:
 
 
 def _walk_records(value: Any):
+    """Walk every nested JSON object; MCP server response envelopes vary."""
     if isinstance(value, list):
         for item in value:
             yield from _walk_records(item)
     elif isinstance(value, dict):
         yield value
-        for key in (
-            "results", "passages", "items", "pages", "matches", "hits",
-            "records", "data", "result", "page", "metadata", "citation",
-            "source", "bibliography",
-        ):
-            if key in value:
-                yield from _walk_records(value[key])
+        for child in value.values():
+            if isinstance(child, (dict, list)):
+                yield from _walk_records(child)
+
+
+def _flatten_record(record: Mapping[str, Any]) -> dict[str, Any]:
+    """Expose nested book/page/source metadata without inventing field values."""
+    flattened: dict[str, Any] = dict(record)
+    pending = [
+        value for value in record.values()
+        if isinstance(value, Mapping)
+    ]
+    while pending:
+        nested = pending.pop(0)
+        for key, value in nested.items():
+            flattened.setdefault(key, value)
+            if isinstance(value, Mapping):
+                pending.append(value)
+    return flattened
+
+
+def _record_text(record: Mapping[str, Any]) -> str | None:
+    return _as_text(_first(
+        record,
+        "arabic", "text", "page_text", "passage", "passage_text",
+        "matched_text", "match_text", "snippet", "excerpt", "highlight",
+        "content_text", "page_content", "content", "preview", "body",
+        "text_content", "matchedText", "pageText",
+    ))
+
+
+def _debug_shape(value: Any, *, limit: int = 1400) -> dict[str, Any]:
+    try:
+        serialized = json.dumps(value, ensure_ascii=False, default=str)
+    except (TypeError, ValueError):
+        serialized = repr(value)
+    return {
+        "type": type(value).__name__,
+        "top_level_keys": list(value.keys())[:30] if isinstance(value, dict) else [],
+        "preview": serialized[:limit],
+        "truncated": len(serialized) > limit,
+    }
 
 
 def _first(record: Mapping[str, Any], *keys: str) -> Any:
@@ -478,7 +514,8 @@ class ShamelaMCPRetriever:
             if name in {"limit", "top_k", "count", "page_size", "max_results"} and prop.get("type") == "integer":
                 arguments[name] = min(top_k, self.config.max_results)
 
-        result = _decode_content(self.client.call_tool(search_tool["name"], arguments))
+        raw_result = self.client.call_tool(search_tool["name"], arguments)
+        result = _decode_content(raw_result)
         records = list(_walk_records(result))
         evidence: list[Evidence] = []
         seen: set[str] = set()
@@ -489,25 +526,26 @@ class ShamelaMCPRetriever:
         for original_record in records:
             if not isinstance(original_record, dict):
                 continue
-            initial_text = _as_text(_first(
-                original_record, "arabic", "text", "page_text", "passage", "snippet", "excerpt", "content", "preview", "body"
-            ))
+            original_record = _flatten_record(original_record)
+            initial_text = _record_text(original_record)
             initial_title = _as_text(_first(
-                original_record, "book", "book_title", "bookTitle", "book_name", "title", "name"
+                original_record, "book_title", "bookTitle", "book_name",
+                "book", "title", "name",
             ))
             if not initial_text or not initial_title:
                 continue
             record, open_status = _opened_page_record(self.client, tools, original_record)
+            record = _flatten_record(record)
             open_statuses.append(open_status)
-            text = _as_text(_first(
-                record, "arabic", "text", "page_text", "passage", "snippet", "excerpt", "content", "preview", "body"
+            text = _record_text(record)
+            title = _as_text(_first(
+                record, "book_title", "bookTitle", "book_name", "book", "title", "name"
             ))
-            title = _as_text(_first(record, "book", "book_title", "bookTitle", "book_name", "title", "name"))
             author = _as_text(_first(record, "author", "author_name", "authorName"))
             if not text or not title:
                 continue
-            book_id = _first(record, "bookId", "book_id", "bookID", "id")
-            page_id = _first(record, "pageId", "page_id", "pageID", "page")
+            book_id = _first(record, "bookId", "book_id", "bookID", "id_book")
+            page_id = _first(record, "pageId", "page_id", "pageID", "id_page", "page")
             citation_markdown = _citation_markdown(record)
             source_url = _safe_source_url(_first(
                 record, "sourceUrl", "source_url", "pageUrl", "page_url", "url", "link"
@@ -600,6 +638,15 @@ class ShamelaMCPRetriever:
                 "citation_urls_available": sum(
                     1 for item in evidence if item.source_metadata.get("source_url")
                 ),
+                "raw_response_shape": _debug_shape(raw_result),
+                "decoded_response_shape": _debug_shape(result),
+                "record_objects_discovered": len(records),
+                "record_key_samples": [
+                    list(item.keys())[:30]
+                    for item in records[:5]
+                    if isinstance(item, dict)
+                ],
+                "search_argument_names": sorted(arguments.keys()),
             },
             warnings=tuple(warnings),
         )
