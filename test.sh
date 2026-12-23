@@ -120,10 +120,14 @@ run_check() {
         echo "RESULT: SOME CHECKS FAILED"
     fi
 
+    # Return the aggregate test status from this subshell to the pipeline.
+    [ "$FAIL" -eq 0 ]
+
 } 2>&1 | redact | tee "$LOG_FILE"
+TEST_STATUS=$?
 
 echo
 echo "Test finished. Log saved to: $LOG_FILE"
 echo "Review the log for secrets before sharing."
 
-[ "$FAIL" -eq 0 ]
+exit "$TEST_STATUS"
