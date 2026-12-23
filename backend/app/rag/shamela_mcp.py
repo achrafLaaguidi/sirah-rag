@@ -93,6 +93,7 @@ class ShamelaMCPClient:
             },
         )
         self._session_id: str | None = None
+        self._protocol_version = MCP_PROTOCOL_VERSION
         self._request_id = 0
         self._initialized = False
         self._tools: list[dict[str, Any]] | None = None
@@ -112,7 +113,9 @@ class ShamelaMCPClient:
         return self._request_id
 
     def _post(self, payload: dict[str, Any], *, notification: bool = False) -> Any:
-        headers = {"MCP-Protocol-Version": MCP_PROTOCOL_VERSION}
+        headers: dict[str, str] = {}
+        if payload.get("method") != "initialize":
+            headers["MCP-Protocol-Version"] = self._protocol_version
         if self._session_id:
             headers["Mcp-Session-Id"] = self._session_id
         try:
@@ -170,7 +173,7 @@ class ShamelaMCPClient:
     def initialize(self) -> None:
         if self._initialized:
             return
-        self._rpc(
+        initialized = self._rpc(
             "initialize",
             {
                 "protocolVersion": MCP_PROTOCOL_VERSION,
@@ -178,6 +181,9 @@ class ShamelaMCPClient:
                 "clientInfo": {"name": "sirah-rag", "version": "0.1.0"},
             },
         )
+        negotiated = initialized.get("protocolVersion") if isinstance(initialized, dict) else None
+        if isinstance(negotiated, str) and negotiated:
+            self._protocol_version = negotiated
         self._post(
             {"jsonrpc": "2.0", "method": "notifications/initialized"},
             notification=True,
