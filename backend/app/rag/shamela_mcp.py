@@ -374,6 +374,23 @@ def _flatten_record(record: Mapping[str, Any]) -> dict[str, Any]:
         for key, value in nested.items():
             flattened.setdefault(key, value)
             if isinstance(value, Mapping):
+                normalized_key = key.lower().replace("-", "_")
+                if normalized_key in {"book", "book_info", "book_metadata"}:
+                    if value.get("id") is not None:
+                        flattened.setdefault("book_id", value["id"])
+                    if value.get("title") is not None:
+                        flattened.setdefault("book_title", value["title"])
+                    if value.get("name") is not None:
+                        flattened.setdefault("book_title", value["name"])
+                    if value.get("author") is not None:
+                        flattened.setdefault("author", value["author"])
+                elif normalized_key in {"page", "page_info", "page_metadata"}:
+                    if value.get("id") is not None:
+                        flattened.setdefault("page_id", value["id"])
+                    if value.get("printed_page") is not None:
+                        flattened.setdefault("printed_page", value["printed_page"])
+                    if value.get("number") is not None:
+                        flattened.setdefault("printed_page", value["number"])
                 pending.append(value)
     return flattened
 
