@@ -6,6 +6,7 @@ from dataclasses import replace
 import logging
 import os
 from pathlib import Path
+from threading import Lock
 
 from fastapi import FastAPI, HTTPException, Request, status
 
@@ -19,6 +20,7 @@ from backend.app.services.embedding_service import BgeM3EmbeddingService
 
 
 logger = logging.getLogger(__name__)
+_health_lock = Lock()
 
 
 def get_answer_generation_service(request: Request) -> AnswerGenerationService:
@@ -63,7 +65,12 @@ def retrieval_service_available(request: Request) -> bool:
         store = _make_vector_store(settings)
         if store.path is not None and not store.path.exists() and not store.url:
             return False
-        return bool(store.inspect().get("exists"))
+        # Local Qdrant allows one open client per folder: serialize and release.
+        with _health_lock:
+            try:
+                return bool(store.inspect().get("exists"))
+            finally:
+                store.close()
     except Exception as exc:
         logger.warning("Retrieval health check failed (%s)", type(exc).__name__)
         return False
