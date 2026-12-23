@@ -99,6 +99,22 @@ class ShamelaMCPClientTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ShamelaMCPConfig(max_results=0).validate()
 
+    def test_rejects_malformed_json_response(self):
+        http = httpx.Client(transport=httpx.MockTransport(
+            lambda request: httpx.Response(
+                200,
+                content=b"{not-json",
+                headers={"content-type": "application/json"},
+            )
+        ))
+        client = ShamelaMCPClient(ShamelaMCPConfig(), http_client=http)
+        try:
+            with self.assertRaises(ShamelaMCPError):
+                client.list_tools()
+        finally:
+            client.close()
+            http.close()
+
 
 class FakeMCPClient:
     def __init__(self):
@@ -326,6 +342,42 @@ class ShamelaFindAndOpenFlowTests(unittest.TestCase):
         )
         self.assertIsNone(_safe_source_url("https://example.org/book/1"))
         self.assertIsNone(_safe_source_url("javascript:alert(1)"))
+
+    def test_missing_or_external_citation_url_is_not_fabricated(self):
+        class NoCanonicalUrlClient(self.FindFirstClient):
+            def call_tool(self, name, arguments):
+                self.called.append((name, dict(arguments)))
+                if name == "shamela_find":
+                    return {
+                        "structuredContent": {
+                            "results": [{
+                                "title": "كتاب تجريبي",
+                                "bookId": 17,
+                                "pageId": 8,
+                                "snippet": "مقتطف",
+                            }]
+                        }
+                    }
+                if name == "shamela_open":
+                    return {
+                        "structuredContent": {
+                            "title": "كتاب تجريبي",
+                            "bookId": 17,
+                            "pageId": 8,
+                            "text": "نص الصفحة",
+                            "citation": {
+                                "markdown": "[external](https://example.org/book/17/8)"
+                            },
+                        }
+                    }
+                raise AssertionError(f"Unexpected tool call: {name}")
+
+        response = ShamelaMCPRetriever(client=NoCanonicalUrlClient()).retrieve(
+            "بحث", top_k=1
+        )
+        self.assertEqual(len(response.evidence), 1)
+        self.assertIsNone(response.evidence[0].source_metadata["source_url"])
+        self.assertEqual(response.evidence[0].page_start, "unknown")
 
 
 if __name__ == "__main__":
