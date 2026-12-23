@@ -24,7 +24,7 @@ python3 -m pip install -r requirements.txt
 uvicorn backend.app.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-The API does not download BGE-M3 weights at startup. Query embedding weights
+The API does not download BGE-M3 weights at startup. Set `RETRIEVAL_PROVIDER=shamela` to use remote Shamela MCP retrieval; `qdrant` remains the default. Query embedding weights
 load only when a chat request needs retrieval. A configured Qdrant index and a
 valid OpenAI-compatible remote LLM endpoint are required for an answer. Health
 status never includes endpoint credentials or keys.
@@ -169,6 +169,10 @@ publicly without adding an appropriate access-control layer.
 | `LLM_TIMEOUT` | `180` | Per-attempt remote request timeout, capped by API timeout. |
 | `QDRANT_URL` | empty | Optional remote Qdrant URL; otherwise use configured local path. |
 | `QDRANT_API_KEY` | empty | Optional remote Qdrant credential; never commit it. |
+| `RETRIEVAL_PROVIDER` | `qdrant` | Retrieval backend: `qdrant` or remote read-only `shamela`. |
+| `SHAMELA_MCP_URL` | `https://mcp.shamela.ws` | Shamela MCP endpoint; HTTPS only. |
+| `SHAMELA_TIMEOUT` | `30` | MCP HTTP timeout in seconds (1–120). |
+| `SHAMELA_MAX_RESULTS` | `8` | Maximum bounded passages returned per query (1–20). |
 
 CORS is a browser policy, not authentication. Keep the allowed origin list
 minimal. API logs avoid question text, prompts, and exception messages; public
