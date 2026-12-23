@@ -29,9 +29,14 @@ def main() -> int:
     try:
         tools = client.list_tools()
         print("MCP handshake + tools/list: PASS")
-        print("Advertised tools:")
+        print("Advertised tools and input schemas:")
         for tool in tools:
             print(f"- {tool['name']}: {tool.get('description', '')[:240]}")
+            print(json.dumps(
+                tool.get("inputSchema", {}),
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ))
 
         retriever = ShamelaMCPRetriever(config, client=client)
         response = retriever.retrieve(args.query, top_k=min(3, config.max_results))
@@ -42,6 +47,11 @@ def main() -> int:
             "query": args.query,
             "tool": diagnostics.get("search_tool"),
             "result_count": len(response.evidence),
+            "record_objects_discovered": diagnostics.get("record_objects_discovered", 0),
+            "record_key_samples": diagnostics.get("record_key_samples", []),
+            "search_argument_names": diagnostics.get("search_argument_names", []),
+            "raw_response_shape": diagnostics.get("raw_response_shape", {}),
+            "decoded_response_shape": diagnostics.get("decoded_response_shape", {}),
         }, ensure_ascii=False, indent=2))
 
         print("\nPage opening:")

@@ -379,6 +379,67 @@ class ShamelaFindAndOpenFlowTests(unittest.TestCase):
         self.assertIsNone(response.evidence[0].source_metadata["source_url"])
         self.assertEqual(response.evidence[0].page_start, "unknown")
 
+    def test_parses_nested_book_page_and_unexpected_result_envelopes(self):
+        class NestedResultClient(self.FindFirstClient):
+            def call_tool(self, name, arguments):
+                self.called.append((name, dict(arguments)))
+                if name == "shamela_find":
+                    return {
+                        "structuredContent": {
+                            "payload": {
+                                "items": [{
+                                    "book": {
+                                        "id": 912,
+                                        "title": "السيرة النبوية في ضوء القرآن والسنة",
+                                        "author": "محمد أبو شهبة",
+                                    },
+                                    "page": {
+                                        "id": 77,
+                                        "text": "مقتطف من صفحة البحث",
+                                        "printed_page": "145",
+                                    },
+                                }]
+                            }
+                        }
+                    }
+                if name == "shamela_open":
+                    return {
+                        "structuredContent": {
+                            "page": {
+                                "id": 77,
+                                "text": "النص الكامل للصفحة",
+                                "printed_page": "145",
+                                "citation": {
+                                    "markdown": "[المصدر](https://shamela.ws/book/912/77)"
+                                },
+                                "neighboring_page_ids": [76, 78],
+                            }
+                        }
+                    }
+                raise AssertionError(f"Unexpected tool call: {name}")
+
+        client = NestedResultClient()
+        response = ShamelaMCPRetriever(client=client).retrieve("غزوة بدر", top_k=1)
+        self.assertEqual(len(response.evidence), 1)
+        item = response.evidence[0]
+        self.assertEqual(item.title, "السيرة النبوية في ضوء القرآن والسنة")
+        self.assertEqual(item.author, "محمد أبو شهبة")
+        self.assertEqual(item.text, "النص الكامل للصفحة")
+        self.assertEqual(item.source_metadata["book_id"], 912)
+        self.assertEqual(item.source_metadata["page_id"], 77)
+        self.assertEqual(item.source_metadata["source_url"], "https://shamela.ws/book/912/77")
+
+    def test_reports_raw_and_decoded_response_shapes_when_no_evidence(self):
+        class EmptyClient(self.FindFirstClient):
+            def call_tool(self, name, arguments):
+                self.called.append((name, dict(arguments)))
+                return {"structuredContent": {"payload": {"notices": ["no matching records"]}}}
+
+        response = ShamelaMCPRetriever(client=EmptyClient()).retrieve("لا يوجد", top_k=1)
+        self.assertEqual(len(response.evidence), 0)
+        self.assertEqual(response.diagnostics["decoded_response_shape"]["top_level_keys"], ["payload"])
+        self.assertGreater(response.diagnostics["record_objects_discovered"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
