@@ -183,5 +183,150 @@ class ShamelaRetrieverTests(unittest.TestCase):
             retriever.retrieve("query", top_k=0)
 
 
+class ShamelaFindAndOpenFlowTests(unittest.TestCase):
+    class FindFirstClient:
+        def __init__(self):
+            self.called = []
+
+        def list_tools(self):
+            return [
+                {
+                    "name": "shamela_find_scoped",
+                    "description": "Follow-up search only, never the first call",
+                    "inputSchema": {
+                        "type": "object",
+                        "properties": {"query": {"type": "string"}, "book_id": {"type": "integer"}},
+                        "required": ["query", "book_id"],
+                    },
+                },
+                {
+                    "name": "shamela_find",
+                    "description": "Initial search across Shamela books",
+                    "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                            "search_text": {"type": "string"},
+                            "max_results": {"type": "integer"},
+                        },
+                        "required": ["search_text"],
+                    },
+                },
+                {
+                    "name": "shamela_open",
+                    "description": "Open one source page",
+                    "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                            "book_id": {"type": "integer"},
+                            "page_id": {"type": "integer"},
+                        },
+                        "required": ["book_id", "page_id"],
+                    },
+                },
+            ]
+
+        def call_tool(self, name, arguments):
+            self.called.append((name, dict(arguments)))
+            if name == "shamela_find":
+                return {
+                    "structuredContent": {
+                        "results": [{
+                            "title": "السيرة النبوية",
+                            "author": "محمد أبو شهبة",
+                            "bookId": 23833,
+                            "pageId": 42,
+                            "snippet": "مقتطف قصير من نتيجة البحث",
+                        }]
+                    }
+                }
+            if name == "shamela_open":
+                return {
+                    "structuredContent": {
+                        "title": "السيرة النبوية",
+                        "author": "محمد أبو شهبة",
+                        "bookId": 23833,
+                        "pageId": 42,
+                        "printedPage": "123",
+                        "text": "النص الكامل للصفحة المفتوحة",
+                        "citation": {
+                            "markdown": "[السيرة النبوية](https://shamela.ws/book/23833/42)"
+                        },
+                        "neighboring_page_ids": [41, 43],
+                        "next_cursor": "cursor-page-42",
+                    }
+                }
+            raise AssertionError(f"Unexpected tool call: {name}")
+
+        def close(self):
+            pass
+
+    def test_first_search_uses_find_then_opens_page_and_keeps_citation(self):
+        client = self.FindFirstClient()
+        retriever = ShamelaMCPRetriever(ShamelaMCPConfig(max_results=3), client=client)
+
+        response = retriever.retrieve("غزوة بدر", top_k=3)
+
+        self.assertEqual(client.called[0][0], "shamela_find")
+        self.assertEqual(client.called[0][1]["search_text"], "غزوة بدر")
+        self.assertEqual(client.called[0][1]["max_results"], 3)
+        self.assertEqual(client.called[1], (
+            "shamela_open", {"book_id": 23833, "page_id": 42}
+        ))
+        self.assertEqual(len(response.evidence), 1)
+        evidence = response.evidence[0]
+        self.assertEqual(evidence.text, "النص الكامل للصفحة المفتوحة")
+        self.assertEqual(
+            evidence.source_metadata["source_url"],
+            "https://shamela.ws/book/23833/42",
+        )
+        self.assertEqual(
+            evidence.source_metadata["citation_markdown"],
+            "[السيرة النبوية](https://shamela.ws/book/23833/42)",
+        )
+        self.assertEqual(evidence.source_metadata["neighboring_page_ids"], [41, 43])
+        self.assertEqual(evidence.source_metadata["next_cursor"], "cursor-page-42")
+        self.assertEqual(response.diagnostics["search_tool"], "shamela_find")
+        self.assertEqual(response.diagnostics["open_succeeded"], 1)
+
+    def test_scoped_find_is_not_used_for_initial_search(self):
+        client = self.FindFirstClient()
+        retriever = ShamelaMCPRetriever(client=client)
+        retriever.retrieve("الهجرة", top_k=1)
+        self.assertNotIn("shamela_find_scoped", [name for name, _ in client.called])
+
+    def test_missing_page_identifiers_are_reported_without_guessing(self):
+        class MissingPageClient(self.FindFirstClient):
+            def call_tool(self, name, arguments):
+                self.called.append((name, dict(arguments)))
+                if name == "shamela_find":
+                    return {
+                        "structuredContent": {
+                            "results": [{
+                                "title": "كتاب بلا معرف صفحة",
+                                "text": "مقتطف بحث",
+                            }]
+                        }
+                    }
+                raise AssertionError("shamela_open must not be called without page identifiers")
+
+        client = MissingPageClient()
+        response = ShamelaMCPRetriever(client=client).retrieve("موضوع", top_k=1)
+        self.assertEqual([name for name, _ in client.called], ["shamela_find"])
+        self.assertEqual(
+            response.diagnostics["open_statuses"],
+            ["missing_page_identifiers"],
+        )
+
+    def test_only_explicit_shamela_citation_urls_are_accepted(self):
+        from backend.app.rag.shamela_mcp import _safe_source_url
+
+        self.assertEqual(
+            _safe_source_url("[source](https://shamela.ws/book/1/2)"),
+            "https://shamela.ws/book/1/2",
+        )
+        self.assertIsNone(_safe_source_url("https://example.org/book/1"))
+        self.assertIsNone(_safe_source_url("javascript:alert(1)"))
+
+
 if __name__ == "__main__":
     unittest.main()
