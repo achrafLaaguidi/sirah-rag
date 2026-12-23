@@ -44,7 +44,7 @@ class ShamelaMCPClientTests(unittest.TestCase):
                 body = {
                     "jsonrpc": "2.0",
                     "id": payload["id"],
-                    "result": {"content": [{"type": "text", "text": "{\\"results\\":[{\\"book\\":\\"كتاب تجريبي\\",\\"author\\":\\"مؤلف تجريبي\\",\\"arabic\\":\\"نص تجريبي\\",\\"bookId\\":12,\\"pageId\\":34,\\"printedPage\\":\\"1/20\\",\\"sourceUrl\\":\\"https://shamela.ws/book/12/34\\"}]}"}]},
+                    "result": {"content": [{"type": "text", "text": json.dumps({"results": [{"book": "كتاب تجريبي", "author": "مؤلف تجريبي", "arabic": "نص تجريبي", "bookId": 12, "pageId": 34, "printedPage": "1/20", "sourceUrl": "https://shamela.ws/book/12/34"}]}, ensure_ascii=False)}]},
                 }
             else:
                 return httpx.Response(202)
