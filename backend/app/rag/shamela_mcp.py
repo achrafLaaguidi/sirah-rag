@@ -299,6 +299,23 @@ def _as_text(value: Any) -> str | None:
     return None
 
 
+def _safe_source_url(value: Any) -> str | None:
+    candidate = _as_text(value)
+    if candidate is None:
+        return None
+    parsed = urlsplit(candidate)
+    host = (parsed.hostname or "").lower()
+    if (
+        parsed.scheme != "https"
+        or not host
+        or not (host == "shamela.ws" or host.endswith(".shamela.ws"))
+        or parsed.username is not None
+        or parsed.password is not None
+    ):
+        return None
+    return candidate
+
+
 class ShamelaMCPRetriever:
     """Adapter implementing the RetrievalService.retrieve contract."""
 
@@ -369,7 +386,7 @@ class ShamelaMCPRetriever:
                 continue
             book_id = _first(record, "bookId", "book_id", "bookID", "id")
             page_id = _first(record, "pageId", "page_id", "pageID", "page")
-            source_url = _as_text(_first(record, "sourceUrl", "source_url", "url", "link"))
+            source_url = _safe_source_url(_first(record, "sourceUrl", "source_url", "url", "link"))
             printed_page = _first(record, "printedPage", "printed_page", "page_number")
             stable_book = str(book_id) if book_id is not None else hashlib.sha256(title.encode()).hexdigest()[:12]
             stable_page = str(page_id) if page_id is not None else hashlib.sha256(
