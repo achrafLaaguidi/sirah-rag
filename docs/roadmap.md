@@ -223,7 +223,20 @@ is not a passing check.
     versions and records remaining limitations without claiming broader
     compatibility than the checks establish.
 
-## Phase 6 — Web interface
+## Phase 6 — Remote Shamela MCP retrieval
+
+- **Objective:** Add an optional read-only remote retrieval provider that searches Shamela at query time without downloading or mirroring complete books.
+- **Dependencies:** Phases 3, 4, and 5.
+- **Acceptance criteria:**
+  - The official `https://mcp.shamela.ws` endpoint is used with a verified MCP transport and runtime tool discovery; no tool names or argument schemas are guessed.
+  - Search requests are bounded, read-only, and use only advertised tool schemas. Unsupported required arguments fail closed.
+  - Returned Arabic passages and available book, author, edition, volume, printed-page, and source URL metadata are mapped to the existing evidence contract; missing values remain unknown.
+  - The existing answer-generation, evidence-boundary, and citation-validation layers are reused unchanged.
+  - Qdrant remains available and is the default unless `RETRIEVAL_PROVIDER=shamela` is explicitly selected.
+  - Tests use mocked MCP responses; live integration status is reported separately and is never inferred from unit tests.
+  - No full-book download, corpus mirroring, persistent remote-content cache, or unauthorized redistribution is introduced.
+
+## Phase 7 — Web interface
 
 - **Objective:** Deliver a usable Arabic/French interface for questions,
   citations, and educational content generation.
@@ -233,7 +246,7 @@ is not a passing check.
     French, and Moroccan Darija).
   - Citations can be inspected and interface behavior is tested.
 
-## Phase 7 — Educational content generation
+## Phase 8 — Educational content generation
 
 - **Objective:** Support grounded educational summaries and social-media
   scripts based on retrieved Seerah evidence.
@@ -245,11 +258,11 @@ is not a passing check.
   - Arabic/French output quality and source fidelity are evaluated before
     publishing workflows are offered.
 
-## Phase 8 — Hardening and release
+## Phase 9 — Hardening and release
 
 - **Objective:** Validate the integrated system, operational guidance, and
   release readiness.
-- **Dependencies:** Phases 5, 6, and 7.
+- **Dependencies:** Phases 5, 7, and 8.
 - **Acceptance criteria:**
   - Automated checks, documentation, deployment configuration, and data
     governance are reviewed.
