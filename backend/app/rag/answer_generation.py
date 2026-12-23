@@ -52,6 +52,7 @@ _DARIJA_LATIN = re.compile(
     re.IGNORECASE,
 )
 _CITATION_PATTERN = re.compile(r"\[(E[1-9][0-9]*)\]")
+_JSON_FENCE = re.compile(r"```(?:json)?\s*(\{.*\})\s*```", re.DOTALL | re.IGNORECASE)
 _LANGUAGES = {"ar", "ary", "fr", "en", "darija"}
 _USAGE_FIELDS = {"prompt_tokens", "completion_tokens", "total_tokens"}
 
@@ -187,8 +188,10 @@ def _format_evidence(
 
 
 def _parse_model_answer(content: str, valid_labels: set[str]) -> tuple[str, list[str], list[str], list[str]]:
+    # Many models wrap JSON in a Markdown fence despite being told not to.
+    fenced = _JSON_FENCE.fullmatch(content.strip())
     try:
-        payload = json.loads(content)
+        payload = json.loads(fenced.group(1) if fenced else content)
     except json.JSONDecodeError:
         raise AnswerGenerationError("remote LLM response was not the required JSON object") from None
     if not isinstance(payload, dict) or set(payload) != {
