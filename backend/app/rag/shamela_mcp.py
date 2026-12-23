@@ -257,6 +257,46 @@ def _query_argument(tool: Mapping[str, Any], query: str) -> dict[str, Any]:
     return arguments
 
 
+def _page_arguments(tool: Mapping[str, Any], record: Mapping[str, Any]) -> dict[str, Any] | None:
+    schema = tool.get("inputSchema", {})
+    properties = schema.get("properties", {}) if isinstance(schema, dict) else {}
+    required = schema.get("required", []) if isinstance(schema, dict) else []
+    if not isinstance(properties, dict) or not isinstance(required, list):
+        return None
+    book_id = _first(record, "bookId", "book_id", "bookID")
+    page_id = _first(record, "pageId", "page_id", "pageID", "id")
+    if page_id is None:
+        return None
+    arguments: dict[str, Any] = {}
+    for name in properties:
+        normalized = name.lower()
+        if normalized in {"book_id", "bookid"} and book_id is not None:
+            arguments[name] = book_id
+        elif normalized in {"page_id", "pageid", "page", "id"}:
+            arguments[name] = page_id
+    if any(name not in arguments for name in required):
+        return None
+    return arguments
+
+
+def _opened_page_record(client: ShamelaMCPClient, tools: list[dict[str, Any]], record: Mapping[str, Any]) -> dict[str, Any]:
+    open_tools = [tool for tool in tools if tool.get("name") == "shamela_open"]
+    if not open_tools:
+        return dict(record)
+    arguments = _page_arguments(open_tools[0], record)
+    if not arguments:
+        return dict(record)
+    opened = _decode_content(client.call_tool(open_tools[0]["name"], arguments))
+    if isinstance(opened, str):
+        return {**record, "text": opened}
+    for candidate in _walk_records(opened):
+        if _as_text(_first(candidate, "arabic", "text", "passage", "content", "body")):
+            merged = dict(record)
+            merged.update(candidate)
+            return merged
+    return dict(record)
+
+
 def _decode_content(value: Any) -> Any:
     if isinstance(value, dict):
         structured = value.get("structuredContent")
@@ -364,8 +404,8 @@ class ShamelaMCPRetriever:
             raise ShamelaMCPError("Shamela MCP did not advertise a compatible search tool")
         search_tools.sort(
             key=lambda tool: (
+                0 if tool["name"] == "shamela_find" else 1,
                 0 if "search" in tool["name"].lower() else 1,
-                0 if "shamela" in tool["name"].lower() else 1,
                 tool["name"],
             )
         )
@@ -382,9 +422,12 @@ class ShamelaMCPRetriever:
         warnings: list[str] = [
             "Shamela MCP is a remote lexical retrieval source; similarity is not an authenticity judgment."
         ]
-        for record in records:
+        for original_record in records:
+            if not isinstance(original_record, dict):
+                continue
+            record = _opened_page_record(self.client, tools, original_record)
             text = _as_text(_first(
-                record, "arabic", "text", "passage", "snippet", "excerpt", "content", "preview"
+                record, "arabic", "text", "passage", "snippet", "excerpt", "content", "preview", "body"
             ))
             title = _as_text(_first(record, "book", "book_title", "title", "name"))
             author = _as_text(_first(record, "author", "author_name"))
