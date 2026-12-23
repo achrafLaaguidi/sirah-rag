@@ -26,7 +26,7 @@ from backend.app.rag.retrieval import (
 logger = logging.getLogger(__name__)
 
 DEFAULT_ENDPOINT = "https://mcp.shamela.ws"
-MCP_PROTOCOL_VERSION = "2025-11-25"
+MCP_PROTOCOL_VERSION = "2025-06-18"
 MAX_RESPONSE_BYTES = 2_000_000
 MAX_TOOLS = 100
 MAX_PAGES = 20
@@ -253,6 +253,9 @@ def _query_argument(tool: Mapping[str, Any], query: str) -> dict[str, Any]:
 
 def _decode_content(value: Any) -> Any:
     if isinstance(value, dict):
+        structured = value.get("structuredContent")
+        if isinstance(structured, (dict, list)):
+            return structured
         blocks = value.get("content")
         if isinstance(blocks, list):
             decoded: list[Any] = []
