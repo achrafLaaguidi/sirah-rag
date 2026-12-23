@@ -20,6 +20,38 @@ from backend.app.rag.vector_store import QdrantVectorStore
 
 
 class RegressionTests(unittest.TestCase):
+    def test_answer_service_factory_logs_exact_initialization_stage(self):
+        from types import SimpleNamespace
+        from backend.app.api.dependencies import build_answer_generation_service
+
+        application = SimpleNamespace(
+            state=SimpleNamespace(
+                api_settings=SimpleNamespace(request_timeout_seconds=180.0),
+                retrieval_provider=None,
+            )
+        )
+        environment = {
+            "RETRIEVAL_PROVIDER": "shamela",
+            "LLM_PROVIDER": "remote",
+            "LLM_API_URL": "not-a-valid-url",
+            "LLM_API_KEY": "test-only-key",
+            "LLM_MODEL": "test-model",
+        }
+        with patch.dict("os.environ", environment, clear=True):
+            with self.assertLogs("backend.app.api.dependencies", level="ERROR") as captured:
+                with self.assertRaises(ValueError):
+                    build_answer_generation_service(application)
+
+        self.assertTrue(
+            any("stage=load_llm_config" in message for message in captured.output),
+            captured.output,
+        )
+        self.assertTrue(
+            any("exception_type=ValueError" in message for message in captured.output),
+            captured.output,
+        )
+        self.assertFalse(any("test-only-key" in message for message in captured.output))
+
     def test_shamela_session_is_renewed_after_expiry(self):
         session = {"id": "first"}
 
