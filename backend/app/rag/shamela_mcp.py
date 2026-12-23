@@ -248,8 +248,6 @@ def _query_argument(tool: Mapping[str, Any], query: str) -> dict[str, Any]:
         kind = prop.get("type") if isinstance(prop, dict) else None
         if name in {"limit", "top_k", "count", "page_size"} and kind == "integer":
             arguments[name] = 8
-        elif name in {"kind", "type"} and kind == "string":
-            arguments[name] = "book"
         else:
             raise ShamelaMCPError(
                 f"Shamela MCP requires unsupported argument {name!r}; refusing to guess"
@@ -415,7 +413,7 @@ class ShamelaMCPRetriever:
         search_tool = search_tools[0]
         arguments = _query_argument(search_tool, normalized)
         for name, prop in search_tool["inputSchema"].get("properties", {}).items():
-            if name in {"limit", "top_k", "count", "page_size"} and name not in arguments:
+            if name in {"limit", "top_k", "count", "page_size"}:
                 if prop.get("type") == "integer":
                     arguments[name] = min(top_k, self.config.max_results)
         result = _decode_content(self.client.call_tool(search_tool["name"], arguments))
