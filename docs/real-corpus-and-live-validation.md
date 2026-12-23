@@ -28,6 +28,30 @@ Internet Archive search results were not used because a candidate record alone
 did not establish an exact edition and permission for reuse. Rights must be
 verified for the particular edition, annotations, scan, and intended use.
 
+### Alternative-library discovery
+
+I also checked Internet Archive records for alternatives. These are discovery
+leads, not approved sources: a record-level `licenseurl` is an uploader's
+license assertion and does not by itself establish the uploader's authority,
+the exact edition, full-volume coverage, or permission for the planned
+processing and derived artifacts. No alternative files were downloaded.
+
+| Source ID | Candidate record and observed facts | Why not acquired |
+|---|---|---|
+| `ibn_hisham_sirah` | [IA record `asseirah`](https://archive.org/details/asseirah) describes the Muhammad Muhyi al-Din Abd al-Hamid edition, Cairo 1356 AH / 1937 CE. | Catalog lists a different 1955 edition; the IA record has no rights/license statement establishing reuse permission for the scan or annotations. |
+| `ibn_sad_tabaqat` | [IA record `Tabaqat0109`](https://archive.org/details/Tabaqat0109) identifies a single part of *al-Tabaqat al-Kubra* and lists CC BY-NC-ND 4.0. | One part is not the full work; edition details are insufficient, and the license's limits on distributing adaptations have not been assessed for the planned derived artifacts. |
+| `al_tabari_history` | [IA record `9_20-2507`](https://archive.org/details/9_20-2507) is titled as a complete *Tarikh al-Tabari* and lists CC BY-NC-ND 4.0. | Exact edition and complete file/volume correspondence were not verified; the license's limits on distributing adaptations have not been assessed for the planned derived artifacts. |
+| `ibn_kathir_al_bidaya` | [IA record `AlBedayaWaAlNehaya0304`](https://archive.org/details/AlBedayaWaAlNehaya0304) identifies a 1932 edition, volumes 3–4, and lists CC BY-NC-ND 4.0. | Only two volumes are represented; edition-level permissions and the license's limits on distributing adaptations remain unverified. |
+| `ibn_al_qayyim_zad_al_maad` | [IA record `05_20210716`](https://archive.org/details/05_20210716) describes a 1998, six-volume, third edition and lists CC BY-NC-ND 4.0. | Its recorded edition differs from the catalog's listed publication year; the license's limits on distributing adaptations have not been assessed for the planned derived artifacts. |
+| `sahih_al_bukhari` | [IA record `aal572`](https://archive.org/details/aal572) describes a digitized manuscript held by the Academy of Arabic Language in Egypt, volume 3, under CC BY-NC-SA 4.0. | It is a manuscript rather than the cataloged printed edition and is only one volume; rights for the digital scan and the intended use need confirmation from the rights holder. |
+| `sahih_muslim` | [IA record `aal584`](https://archive.org/details/aal584) describes a digitized manuscript held by the Academy of Arabic Language in Egypt, dated 1250 AH, under CC BY-NC-SA 4.0. | It is a manuscript rather than the cataloged printed edition; scan rights, full-volume coverage, and the license obligations for derived artifacts need confirmation. |
+| `al_bayhaqi_dalail_al_nubuwwa` | [IA record `313Pdf220`](https://archive.org/details/313Pdf220) names *Dala'il al-Nubuwwa* by al-Bayhaqi and editor Abd al-Mu'ti Amin Qal'aji. | No license or rights statement, publication details, or exact-edition match were available in the record metadata. |
+
+These leads do not change the catalog's conservative rights and download
+statuses. In particular, access to a scan and a user-uploaded license field are
+not treated as proof of permission to acquire or make the derivatives needed
+for this RAG workflow.
+
 ## Rights-gated acquisition
 
 The acquisition command consumes the existing catalog. It will not connect to
