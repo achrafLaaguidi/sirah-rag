@@ -14,8 +14,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
 
+from backend.app.services.source_rights import SourceRightsError, require_source_rights
 
-_CLEARED_RIGHTS = {"public_domain_verified", "license_verified", "permission_granted"}
 _TRANSIENT_HTTP_STATUS = {408, 425, 429, 500, 502, 503, 504}
 _SAFE_FILENAME = re.compile(r"[^A-Za-z0-9._-]+")
 _CONTENT_RANGE = re.compile(r"^bytes (\d+)-(\d+)/(\d+|\*)$")
@@ -131,10 +131,9 @@ def download_source(
     acquisition = source.get("acquisition")
     if not isinstance(acquisition, dict):
         raise SourceAcquisitionError(f"{source_id}: acquisition metadata is missing")
-    if (
-        source.get("copyright_status") not in _CLEARED_RIGHTS
-        or source.get("verification_status") != "rights_verified"
-    ):
+    try:
+        require_source_rights(source)
+    except SourceRightsError:
         return DownloadResult(
             source_id,
             "blocked_rights",
