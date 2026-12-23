@@ -363,37 +363,36 @@ def _walk_records(value: Any):
 
 
 def _flatten_record(record: Mapping[str, Any]) -> dict[str, Any]:
-    """Expose nested book/page/source metadata without inventing field values."""
+    """Expose nested book/page metadata without inventing field values."""
     flattened: dict[str, Any] = dict(record)
     pending = [
-        value for value in record.values()
+        (key, value) for key, value in record.items()
         if isinstance(value, Mapping)
     ]
     while pending:
-        nested = pending.pop(0)
+        parent_key, nested = pending.pop(0)
+        normalized_parent = parent_key.lower().replace("-", "_")
+        if normalized_parent in {"book", "book_info", "book_metadata"}:
+            if nested.get("id") is not None:
+                flattened.setdefault("book_id", nested["id"])
+            if nested.get("title") is not None:
+                flattened.setdefault("book_title", nested["title"])
+            if nested.get("name") is not None:
+                flattened.setdefault("book_title", nested["name"])
+            if nested.get("author") is not None:
+                flattened.setdefault("author", nested["author"])
+        elif normalized_parent in {"page", "page_info", "page_metadata"}:
+            if nested.get("id") is not None:
+                flattened.setdefault("page_id", nested["id"])
+            if nested.get("printed_page") is not None:
+                flattened.setdefault("printed_page", nested["printed_page"])
+            if nested.get("number") is not None:
+                flattened.setdefault("printed_page", nested["number"])
         for key, value in nested.items():
             flattened.setdefault(key, value)
             if isinstance(value, Mapping):
-                normalized_key = key.lower().replace("-", "_")
-                if normalized_key in {"book", "book_info", "book_metadata"}:
-                    if value.get("id") is not None:
-                        flattened.setdefault("book_id", value["id"])
-                    if value.get("title") is not None:
-                        flattened.setdefault("book_title", value["title"])
-                    if value.get("name") is not None:
-                        flattened.setdefault("book_title", value["name"])
-                    if value.get("author") is not None:
-                        flattened.setdefault("author", value["author"])
-                elif normalized_key in {"page", "page_info", "page_metadata"}:
-                    if value.get("id") is not None:
-                        flattened.setdefault("page_id", value["id"])
-                    if value.get("printed_page") is not None:
-                        flattened.setdefault("printed_page", value["printed_page"])
-                    if value.get("number") is not None:
-                        flattened.setdefault("printed_page", value["number"])
-                pending.append(value)
+                pending.append((key, value))
     return flattened
-
 
 def _first_text(record: Mapping[str, Any], *keys: str) -> str | None:
     for key in keys:
