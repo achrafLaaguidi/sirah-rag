@@ -69,17 +69,23 @@ class ShamelaMCPClientTests(unittest.TestCase):
             http.close()
 
     def test_rejects_unadvertised_tool(self):
+        def handler(request):
+            payload = json.loads(request.content)
+            if payload["method"] == "notifications/initialized":
+                return httpx.Response(202)
+            if payload["method"] == "initialize":
+                result = {"protocolVersion": "2025-06-18", "capabilities": {}, "serverInfo": {"name": "test", "version": "1"}}
+            else:
+                result = {"tools": []}
+            return httpx.Response(200, json={
+                "jsonrpc": "2.0",
+                "id": payload["id"],
+                "result": result,
+            })
+
         client = ShamelaMCPClient(
             ShamelaMCPConfig(),
-            http_client=httpx.Client(
-                transport=httpx.MockTransport(
-                    lambda request: httpx.Response(200, json={
-                        "jsonrpc": "2.0",
-                        "id": json.loads(request.content)["id"],
-                        "result": {"protocolVersion": "2025-06-18", "capabilities": {}, "serverInfo": {"name": "test", "version": "1"}},
-                    })
-                )
-            ),
+            http_client=httpx.Client(transport=httpx.MockTransport(handler)),
         )
         try:
             with self.assertRaises(ShamelaMCPError):
