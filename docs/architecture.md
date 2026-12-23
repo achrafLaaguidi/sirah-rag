@@ -154,7 +154,7 @@ environment-only and no local generation weights are loaded.
 
 ## Phase 6 — Remote Shamela MCP retrieval
 
-The default provider remains local Qdrant for backward compatibility. Set `RETRIEVAL_PROVIDER=shamela` to select the remote read-only Shamela MCP provider. The provider uses MCP initialization, tool discovery and `tools/call` over HTTP; it does not assume undocumented tool names or argument schemas. Search-tool selection is based on the advertised tool catalogue, and unsupported required arguments cause a safe retrieval error. Only bounded query results are processed; complete-book export, local mirroring and corpus caching are out of scope. Returned source metadata is preserved where present and is never inferred. The existing answer-generation layer treats retrieved content as untrusted evidence and retains its citation validation. Qdrant remains selectable with `RETRIEVAL_PROVIDER=qdrant`.
+The default provider is the remote read-only Shamela MCP provider. Set `RETRIEVAL_PROVIDER=qdrant` to opt into the local/remote Qdrant provider. The provider uses MCP initialization, tool discovery and `tools/call` over HTTP; it does not assume undocumented tool names or argument schemas. Search-tool selection is based on the advertised tool catalogue, and unsupported required arguments cause a safe retrieval error. Only bounded query results are processed; complete-book export, local mirroring and corpus caching are out of scope. Returned source metadata is preserved where present and is never inferred. The existing answer-generation layer treats retrieved content as untrusted evidence and retains its citation validation. Qdrant remains selectable with `RETRIEVAL_PROVIDER=qdrant`; BGE-M3 is loaded only in that mode.
 
 
 ## Phase 7 — Web interface
