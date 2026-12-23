@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 import logging
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, status
@@ -12,6 +13,7 @@ from backend.app.core.settings import IngestionSettings
 from backend.app.rag.answer_generation import AnswerGenerationService
 from backend.app.rag.llm_client import RemoteLLMClient, RemoteLLMConfig
 from backend.app.rag.retrieval import RetrievalService
+from backend.app.rag.shamela_mcp import ShamelaMCPConfig, ShamelaMCPRetriever
 from backend.app.rag.vector_store import QdrantVectorStore
 from backend.app.services.embedding_service import BgeM3EmbeddingService
 
@@ -51,6 +53,12 @@ def retrieval_service_available(request: Request) -> bool:
         return True
 
     try:
+        provider = os.getenv("RETRIEVAL_PROVIDER", "qdrant").strip().lower()
+        if provider == "shamela":
+            ShamelaMCPConfig.from_env()
+            return True
+        if provider != "qdrant":
+            return False
         settings = IngestionSettings.from_env()
         store = _make_vector_store(settings)
         if store.path is not None and not store.path.exists() and not store.url:
@@ -70,24 +78,31 @@ def llm_provider_configured() -> bool:
 
 
 def build_answer_generation_service(application: FastAPI) -> AnswerGenerationService:
-    settings = IngestionSettings.from_env()
+    provider_name = os.getenv("RETRIEVAL_PROVIDER", "qdrant").strip().lower()
+    if provider_name not in {"qdrant", "shamela"}:
+        raise ValueError("RETRIEVAL_PROVIDER must be qdrant or shamela")
     llm_config = RemoteLLMConfig.from_env()
     if llm_config.timeout > application.state.api_settings.request_timeout_seconds:
         llm_config = replace(
             llm_config,
             timeout=application.state.api_settings.request_timeout_seconds,
         )
-    embedding_service = BgeM3EmbeddingService(
-        model_name=settings.embedding_model,
-        device=settings.embedding_device,
-        batch_size=settings.embedding_batch_size,
-    )
-    vector_store = _make_vector_store(settings)
-    retriever = RetrievalService(
-        embedding_service=embedding_service,
-        vector_store=vector_store,
-        source_catalog_path=Path(settings.source_catalog_path),
-    )
+    if provider_name == "shamela":
+        retriever = ShamelaMCPRetriever(ShamelaMCPConfig.from_env())
+    else:
+        settings = IngestionSettings.from_env()
+        embedding_service = BgeM3EmbeddingService(
+            model_name=settings.embedding_model,
+            device=settings.embedding_device,
+            batch_size=settings.embedding_batch_size,
+        )
+        vector_store = _make_vector_store(settings)
+        retriever = RetrievalService(
+            embedding_service=embedding_service,
+            vector_store=vector_store,
+            source_catalog_path=Path(settings.source_catalog_path),
+        )
+    application.state.retrieval_provider = retriever
     return AnswerGenerationService(
         retriever=retriever,
         llm_client=RemoteLLMClient(llm_config),

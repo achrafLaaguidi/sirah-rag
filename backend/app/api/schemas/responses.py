@@ -37,6 +37,7 @@ class CitationResponse(BaseModel):
     retrieval_score: float = Field(description="Original similarity score from retrieval.")
     provenance_complete: bool = Field(description="Whether required provenance is present.")
     missing_provenance: list[str] = Field(description="Provenance fields unavailable.")
+    source_url: str | None = Field(default=None, description="Verified source page URL when provided by the retrieval provider.")
 
 
 class RetrievalSummary(BaseModel):
@@ -99,6 +100,7 @@ def answer_citations(answer: AnswerResponse) -> list[CitationResponse]:
                 retrieval_score=citation["retrieval_score"],
                 provenance_complete=citation["provenance_complete"],
                 missing_provenance=citation["missing_provenance"],
+                source_url=citation.get("source_url"),
             )
         )
     return citations

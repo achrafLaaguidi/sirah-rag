@@ -76,6 +76,14 @@ def create_app(
     application.include_router(health_router)
     application.include_router(chat_router)
     application.include_router(conversations_router)
+
+    def close_retrieval_provider() -> None:
+        provider = getattr(application.state, "retrieval_provider", None)
+        close = getattr(provider, "close", None)
+        if callable(close):
+            close()
+
+    application.router.on_shutdown.append(close_retrieval_provider)
     return application
 
 

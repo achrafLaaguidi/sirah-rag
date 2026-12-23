@@ -91,3 +91,24 @@ diagnostics, and metrics. It is not a historical accuracy claim.
   embedding compatibility.
 - Heuristic overlap suppression and source diversity can change ordering;
   configuration and original scores are included for review.
+
+
+## Remote Shamela MCP provider (Phase 6)
+
+Set `RETRIEVAL_PROVIDER=shamela` to use the read-only remote Shamela MCP server instead of local Qdrant. The provider connects to `SHAMELA_MCP_URL` (default `https://mcp.shamela.ws`), performs MCP initialization and runtime tool discovery, then selects an advertised search/find tool whose input schema accepts a query. It sends only the user's bounded query and requested result limit; it does not download books, enumerate complete works, mirror the corpus, or persist retrieved passages. The server's advertised schema is authoritative: if required parameters cannot be safely populated from the schema, retrieval fails closed rather than guessing.
+
+The adapter maps returned passage text and available book/author/edition/volume/printed-page/source URL metadata into the existing `Evidence` contract. Missing metadata remains `unknown` and is listed in `missing_provenance`. If the server supplies no numeric relevance score, the adapter uses a neutral placeholder and emits a warning; this value is not a semantic confidence score. Shamela results are remote lexical evidence and do not establish narration authenticity. The existing answer-generation and citation validation layers remain unchanged.
+
+Shamela does not support the local Qdrant metadata-filter contract; non-empty filters are rejected rather than silently ignored. Qdrant remains the default and is selected with `RETRIEVAL_PROVIDER=qdrant`. The provider uses the existing `httpx` dependency and closes its HTTP client on application shutdown. Unit tests mock MCP responses; a live server handshake and actual tool-schema compatibility still require a separately executed integration test.
+
+
+### Live connectivity check
+
+After configuring the endpoint, run a small read-only live check from a machine with outbound HTTPS access:
+
+```sh
+python scripts/check_shamela_mcp.py
+python scripts/check_shamela_mcp.py "الهجرة النبوية"
+```
+
+The command prints the discovered tool names and a bounded evidence preview. It does not download books or persist returned passages. A successful mocked unit test does not prove live connectivity; record the live check output separately. The endpoint is documented by Shamela as a free, read-only MCP connection without an API key: [Shamela MCP guide](https://shamela.ws/mcp-guide/).

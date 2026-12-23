@@ -53,6 +53,11 @@ clear, traceable citations.
 - Configurable process-local conversation and message limits, LRU capacity
   eviction, complete-exchange retention, and thread-safe history operations.
 
+## Implemented in Phase 6
+
+- Optional read-only remote Shamela MCP retrieval, selected with `RETRIEVAL_PROVIDER=shamela`, while preserving local Qdrant as the default provider.
+- Runtime MCP tool discovery, schema-aware search invocation, bounded passage mapping, and source provenance preservation. No complete books are downloaded or mirrored.
+
 ## Planned features
 
 - A web interface.
@@ -189,6 +194,8 @@ put API keys or tunnel credentials in notebooks, source, or this example
 configuration. Review Darija quality manually with the synthetic language
 fixtures and trusted human reviewers; no real Colab or Darija quality
 evaluation is claimed.
+
+For remote Shamela retrieval, set `RETRIEVAL_PROVIDER=shamela`; the endpoint and bounded request settings are documented in `.env.example` and [docs/retrieval.md](docs/retrieval.md). The default remains `qdrant`. The Shamela adapter is read-only, uses runtime tool discovery, and does not export complete books.
 
 See [docs/answer-generation.md](docs/answer-generation.md) for request,
 evidence, citation, retry, and limitation details.

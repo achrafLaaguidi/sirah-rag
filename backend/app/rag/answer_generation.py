@@ -73,6 +73,7 @@ class Citation:
     retrieval_score: float
     provenance_complete: bool
     missing_provenance: tuple[str, ...]
+    source_url: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         value = asdict(self)
@@ -374,6 +375,11 @@ def _citation(evidence_id: str, evidence: Evidence) -> Citation:
         retrieval_score=evidence.score,
         provenance_complete=evidence.provenance_complete,
         missing_provenance=evidence.missing_provenance,
+        source_url=(
+            evidence.source_metadata.get("source_url")
+            if isinstance(evidence.source_metadata.get("source_url"), str)
+            else None
+        ),
     )
 
 
