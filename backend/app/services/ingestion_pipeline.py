@@ -15,24 +15,22 @@ import tempfile
 from typing import Any
 
 import jsonschema
-import yaml
-
 from backend.app.rag.vector_store import VectorStore
 from backend.app.services.document_ingestion import extract_document
 from backend.app.services.embedding_service import EmbeddingService, validate_embeddings
 from backend.app.services.semantic_chunking import TextSegment, chunk_segments
+from backend.app.services.source_rights import (
+    CLEARED_RIGHTS,
+    SYNTHETIC_TEST_RIGHTS,
+    SourceRightsError,
+    load_source_catalog,
+    require_source_rights,
+)
 from backend.app.services.text_cleaning import clean_text
 from scripts.validate_metadata import validate_metadata
-from scripts.validate_source_catalog import validate_catalog
 
 
 LOGGER = logging.getLogger(__name__)
-_CLEARED_RIGHTS = {
-    "public_domain_verified",
-    "license_verified",
-    "permission_granted",
-}
-_SYNTHETIC_TEST_RIGHTS = "synthetic_test_fixture"
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
@@ -87,14 +85,10 @@ def _atomic_write(path: Path, content: str) -> None:
 
 
 def _read_catalog(path: Path) -> dict[str, dict[str, Any]]:
-    errors = validate_catalog(path)
-    if errors:
-        raise IngestionError("invalid source catalog: " + "; ".join(errors))
     try:
-        catalog = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except (OSError, yaml.YAMLError) as exc:
-        raise IngestionError(f"cannot read source catalog {path}: {exc}") from exc
-    return {entry["source_id"]: entry for entry in catalog["sources"]}
+        return load_source_catalog(path)
+    except SourceRightsError as exc:
+        raise IngestionError(str(exc)) from exc
 
 
 def _validate_chunk_records(records: list[dict[str, Any]]) -> None:
@@ -159,14 +153,19 @@ class IngestionPipeline:
             raise IngestionError(
                 f"source_id {metadata['source_id']!r} is not present in the source catalog"
             )
-        allowed_rights = set(_CLEARED_RIGHTS)
+        try:
+            require_source_rights(
+                source,
+                allow_synthetic_test_fixtures=self.allow_synthetic_test_fixtures,
+            )
+        except SourceRightsError as exc:
+            raise IngestionError(
+                "source and document usage rights must be explicitly verified before ingestion"
+            ) from exc
+        allowed_rights = set(CLEARED_RIGHTS)
         if self.allow_synthetic_test_fixtures:
-            allowed_rights.add(_SYNTHETIC_TEST_RIGHTS)
-        if (
-            source["copyright_status"] not in allowed_rights
-            or source["verification_status"] != "rights_verified"
-            or metadata["copyright_status"] not in allowed_rights
-        ):
+            allowed_rights.add(SYNTHETIC_TEST_RIGHTS)
+        if metadata["copyright_status"] not in allowed_rights:
             raise IngestionError(
                 "source and document usage rights must be explicitly verified before ingestion"
             )

@@ -64,6 +64,11 @@ Colab inference have been measured. See
 [docs/real-corpus-and-live-validation.md](docs/real-corpus-and-live-validation.md)
 for exact links, status, commands, and prerequisites.
 
+The separate local text-preparation subtask supports rights-cleared page
+exports, provenance-preserving chunks, coverage reports, and searchable Arabic
+PDFs. It does not enable full-book Turath crawling or change the eight books'
+unverified rights state.
+
 ## Planned features
 
 - A web interface.
@@ -159,6 +164,13 @@ included in Git. The backend API is available; a frontend is not yet included.
 
    API usage, endpoint contracts, environment variables, and limitations are
    documented in [docs/api.md](docs/api.md).
+
+9. For authorized local page-text exports, use
+   [docs/book-text-processing.md](docs/book-text-processing.md). The command
+   verifies source rights before reading page exports, and generated files
+   belong under ignored `data/processed/`. Turath inspection is limited to one
+   page; full-book extraction is disabled pending terms and edition-rights
+   verification.
 
 See [docs/ingestion-pipeline.md](docs/ingestion-pipeline.md),
 [docs/chunking-strategy.md](docs/chunking-strategy.md), and

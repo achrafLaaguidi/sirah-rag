@@ -91,6 +91,15 @@ establish reuse rights, licensing, or narration authenticity.
   assessment that covers the intended use.
 - Store source files outside Git in an access-controlled location; any future
   Drive workflow must define access controls and backups.
+- Full-text page exports and searchable PDFs are derivatives. Generate them
+  only for a rights-cleared exact edition and permitted purpose. Keep original
+  extracted text, normalized text, page URL, volume, source-page index, and
+  printed page label distinct and traceable. An unknown printed page label
+  must remain unknown.
+- Public Turath HTML access is not permission for automated full-book
+  retrieval or local reproduction. The repository's Turath inspector is
+  single-page and metadata-only; its full-book connector stays disabled until
+  terms and edition-specific permissions are independently verified.
 - See `docs/source-acquisition.md` for acquisition, scan/OCR, and provenance
   procedures. Phase 1 performed no downloads or extraction. Phase 2 supports
   selectable-text PDF and UTF-8 TXT extraction only; OCR is not implemented.

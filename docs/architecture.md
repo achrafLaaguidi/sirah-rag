@@ -22,7 +22,9 @@ not a validated live deployment.
    acquisition. The acquisition CLI requires rights clearance and ordinary
    access before using a configured direct URL.
 2. **Extraction and provenance** — extract selectable text from UTF-8 TXT and
-   PDF while retaining page locations and a raw extraction record.
+   PDF while retaining page locations and a raw extraction record. A separate
+   rights-gated adapter processes locally supplied page-aligned text exports;
+   it does not crawl Turath or infer printed page numbers from URL indexes.
 3. **Cleaning and chunking** — normalize Unicode and whitespace conservatively,
    keep punctuation and diacritics, and produce deterministic, bounded chunks.
 4. **Embeddings and indexing** — generate BGE-M3 dense vectors on demand and
@@ -102,6 +104,16 @@ environment-only and no local generation weights are loaded.
   document or starting extraction, artifact writes, embedding, or vector
   operations. The test-only `synthetic_test_fixture` marker requires an
   explicit library opt-in and is not exposed by the production CLI.
+- Local book-text processing uses the same source-rights check before reading
+  an export. It preserves raw and conservatively normalized text, per-page
+  URLs, source-page indexes, printed-page labels, volume, and chapter metadata.
+  Chunks use the existing chunker and schema, with page URLs and source-page
+  indexes carried in provenance.
+- Searchable Arabic PDFs are generated only from rights-cleared local text,
+  with fpdf2/HarfBuzz shaping and a user-supplied licensed Arabic font.
+  Automated full-book Turath extraction is disabled until terms and exact
+  edition permissions are verified; the public-page inspector fetches one
+  ordinary HTML page and does not extract or save its book text.
 - Local Qdrant data persists under its configured path and can be reopened by
   a separate client. Existing collection dimensions are checked at
   initialization; they are not silently changed.

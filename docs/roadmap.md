@@ -255,6 +255,28 @@ file host returned HTTP 403 to read-only checks from this environment. No file
 was downloaded; all eight candidates remain rights-unverified. Phase 6 remains
 blocked until a permitted corpus and live Colab runtime are available.
 
+### Phase 6 authorized text-preparation subtask
+
+- **Objective:** Provide a rights-gated local workflow for page-aligned Arabic
+  text, provenance-preserving chunks, coverage reports, and searchable PDFs.
+- **Dependencies:** Phase 5.1 complete; exact-edition rights and source terms
+  must be verified before processing any real book.
+- **Acceptance criteria:**
+  - Turath inspection is limited to one ordinary HTML page and records
+    structure/navigation only; full-book crawling remains disabled unless
+    separately authorized.
+  - Local page exports are checked against the source-rights gate before
+    source text is read.
+  - Raw and normalized Arabic text, source page indexes, printed-page labels,
+    volume, URL, and section metadata are preserved independently.
+  - Missing, duplicate, failed, and unverified page coverage is reported;
+    completeness is never inferred without a user-supplied expected-page list.
+  - Existing chunk/document schemas are reused and page provenance is retained.
+  - Searchable PDFs use embedded licensed Arabic fonts and the exact behavior
+    is tested; generated book material remains outside Git.
+  - Existing catalog entries stay unverified unless independently cleared;
+    this subtask does not imply a real book was acquired or processed.
+
 ## Phase 7 — Educational content generation
 
 - **Objective:** Support grounded educational summaries and social-media

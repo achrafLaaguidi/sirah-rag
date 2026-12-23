@@ -25,6 +25,32 @@ edition and applicable rights have been checked.
 5. If rights, terms, or provenance remain unclear, do not acquire or ingest
    the file; leave the record marked `not_verified`.
 
+### Turath page access and text exports
+
+The public Turath homepage and one cataloged book page were reviewed on
+2026-12-23 using ordinary unauthenticated HTTPS requests. The page returned
+server-rendered HTML with a main reader, an `article.paper` content element,
+printed-page label, and previous/next navigation. No terms-of-use or rights
+statement was found on the inspected page or homepage; the tested `/terms` and
+`/privacy` paths returned 404. Page visibility and navigation do not grant
+permission to automate full-book retrieval or reproduce a modern edition
+locally. Accordingly, the repository does not implement full-book Turath
+extraction or pagination.
+
+The `inspect-turath` command requests exactly one cataloged page to report its
+structure and navigation metadata. It does not return, store, or process the
+page's book text. Full-book extraction remains disabled unless the applicable
+terms and edition-specific rights are independently verified and a future
+change is explicitly authorized.
+
+For content supplied through an authorized local route, use the page-aligned
+JSONL workflow in [book-text-processing.md](./book-text-processing.md). The
+catalog entry must first contain evidence-backed
+`copyright_status` (`public_domain_verified`, `license_verified`, or
+`permission_granted`) and `verification_status: rights_verified`. The workflow
+checks those fields before reading the local export. It does not change catalog
+rights statuses or contact Turath for full-text content.
+
 ## Record edition and acquisition metadata
 
 For every candidate, verify and record title as printed, author/compiler,
