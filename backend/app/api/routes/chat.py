@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from threading import Lock
+from time import monotonic
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -61,19 +62,29 @@ async def chat(
         )
     language = payload.language or request.app.state.api_settings.default_language
 
+    timeout = request.app.state.api_settings.request_timeout_seconds
+    deadline = monotonic() + timeout
+
     def run_answer():
         lock: Lock = request.app.state.answer_request_lock
-        with lock:
+        # Do not run a queued request whose client has already received a 504.
+        if not lock.acquire(timeout=max(0.0, deadline - monotonic())):
+            raise TimeoutError
+        try:
+            if monotonic() >= deadline:
+                raise TimeoutError
             return service.answer_question(
                 payload.question,
                 top_k=payload.top_k,
                 language=language,
             )
+        finally:
+            lock.release()
 
     try:
         answer = await asyncio.wait_for(
             asyncio.to_thread(run_answer),
-            timeout=request.app.state.api_settings.request_timeout_seconds,
+            timeout=timeout,
         )
     except (TimeoutError, LLMClientTimeoutError):
         raise HTTPException(
