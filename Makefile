@@ -7,4 +7,4 @@ test:
 	python3 -m unittest discover -s backend/tests
 
 run-api:
-	uvicorn backend.app.api.main:app --host 127.0.0.1 --port 8000
+	uvicorn backend.app.api.main:app --host 127.0.0.1 --port 8000 $(if $(wildcard .env),--env-file .env)

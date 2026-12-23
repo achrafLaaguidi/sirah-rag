@@ -73,8 +73,8 @@ The source catalog is still not a verified or complete corpus. Phase 2
 provides a rights-gated extraction, cleaning, chunking, embedding, and vector
 indexing pipeline; Phase 3 adds a retrieval/evaluation layer. Answer
 generation is implemented in Phase 4 using an optional remote endpoint, and
-Phase 5 exposes those services through a backend HTTP API. The frontend remains
-unimplemented. Conversation history is in memory and is lost when the process
+Phase 5 exposes those services through a backend HTTP API, with a browser
+client in `frontend/`. Conversation history is in memory and is lost when the process
 restarts, has no TTL, and is not shared between workers. Retrieval similarity
 does not establish historical authenticity or correctness.
 
@@ -101,7 +101,7 @@ developer machine.
 - `docs/` — architecture, roadmap, and source-use policy.
 - `notebooks/` — staged Colab-oriented workflows.
 - `scripts/` — metadata validation and future data utilities.
-- `frontend/` — planned web client.
+- `frontend/` — browser client.
 
 ## Development roadmap
 
@@ -116,7 +116,8 @@ API.
 
 The pipeline accepts only documents whose usage rights are explicitly
 verified in both the source catalog and document metadata. No books are
-included in Git. The backend API is available; a frontend is not yet included.
+included in Git. The backend API and a browser client ([frontend/README.md](frontend/README.md)) are
+available.
 
 1. Clone the repository.
 2. Create and activate a Python virtual environment using your preferred tool.
@@ -150,7 +151,8 @@ included in Git. The backend API is available; a frontend is not yet included.
    documented in the ingestion and vector-store guides. Do not commit raw or
    generated data.
 
-8. Start the backend API:
+8. Start the backend API (`make run-api` loads `.env` when it exists; when
+   running `uvicorn` directly, add `--env-file .env`):
 
    ```sh
    make run-api

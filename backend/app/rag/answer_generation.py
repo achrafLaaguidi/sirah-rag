@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+import logging
 import json
 import math
 import re
@@ -14,6 +15,9 @@ from backend.app.rag.retrieval import (
     RetrievalFilters,
     RetrievalResponse,
 )
+
+
+logger = logging.getLogger(__name__)
 
 
 SYSTEM_PROMPT = """You answer questions about the Prophetic Biography (Seerah) using only the supplied retrieved evidence.
@@ -52,6 +56,7 @@ _DARIJA_LATIN = re.compile(
     re.IGNORECASE,
 )
 _CITATION_PATTERN = re.compile(r"\[(E[1-9][0-9]*)\]")
+_JSON_FENCE = re.compile(r"```(?:json)?\s*(\{.*\})\s*```", re.DOTALL | re.IGNORECASE)
 _LANGUAGES = {"ar", "ary", "fr", "en", "darija"}
 _USAGE_FIELDS = {"prompt_tokens", "completion_tokens", "total_tokens"}
 
@@ -187,8 +192,10 @@ def _format_evidence(
 
 
 def _parse_model_answer(content: str, valid_labels: set[str]) -> tuple[str, list[str], list[str], list[str]]:
+    # Many models wrap JSON in a Markdown fence despite being told not to.
+    fenced = _JSON_FENCE.fullmatch(content.strip())
     try:
-        payload = json.loads(content)
+        payload = json.loads(fenced.group(1) if fenced else content)
     except json.JSONDecodeError:
         raise AnswerGenerationError("remote LLM response was not the required JSON object") from None
     if not isinstance(payload, dict) or set(payload) != {
@@ -249,6 +256,7 @@ class AnswerGenerationService:
         filters: RetrievalFilters | Mapping[str, Any] | None = None,
         language: str = "auto",
     ) -> AnswerResponse:
+        logger.info("checkpoint=answer_pipeline stage=validate_question status=started")
         question_text = _validate_question(question)
         original_question = question
         if not isinstance(language, str) or (
@@ -258,17 +266,37 @@ class AnswerGenerationService:
         selected_language = (
             detect_answer_language(question_text) if language == "auto" else language
         )
-        retrieval = self.retriever.retrieve(
-            question_text,
-            top_k=top_k,
-            filters=filters,
+        logger.info(
+            "checkpoint=answer_pipeline stage=validate_question status=completed language=%s",
+            selected_language,
         )
+
+        logger.info("checkpoint=answer_pipeline stage=shamela_retrieval status=started")
+        try:
+            retrieval = self.retriever.retrieve(
+                question_text,
+                top_k=top_k,
+                filters=filters,
+            )
+        except Exception as exc:
+            logger.error(
+                "checkpoint=answer_pipeline stage=shamela_retrieval status=failed exception_type=%s",
+                type(exc).__name__,
+            )
+            raise
         evidence = tuple(retrieval.evidence)
+        logger.info(
+            "checkpoint=answer_pipeline stage=shamela_retrieval status=completed evidence_count=%s",
+            len(evidence),
+        )
         sufficient = any(
             item.score >= self.min_evidence_score and _is_traceable_evidence(item)
             for item in evidence
         )
         if not sufficient:
+            logger.warning(
+                "checkpoint=answer_pipeline stage=llm_generation status=skipped reason=insufficient_evidence"
+            )
             return AnswerResponse(
                 original_question=original_question,
                 answer=_insufficient_evidence_message(selected_language),
@@ -304,19 +332,45 @@ class AnswerGenerationService:
             "answer_language_name": _language_name(selected_language),
             "evidence": generation_evidence,
         }
-        completion = self.llm_client.complete(
-            [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {
-                    "role": "user",
-                    "content": json.dumps(user_payload, ensure_ascii=False),
-                },
-            ]
+        logger.info(
+            "checkpoint=answer_pipeline stage=remote_llm_completion status=started model=%s evidence_count=%s",
+            self.model_name,
+            len(generation_evidence),
         )
-        answer, citation_labels, uncertainty, conflicts = _parse_model_answer(
-            completion.content,
-            set(evidence_by_label),
+        try:
+            completion = self.llm_client.complete(
+                [
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {
+                        "role": "user",
+                        "content": json.dumps(user_payload, ensure_ascii=False),
+                    },
+                ]
+            )
+        except Exception as exc:
+            logger.error(
+                "checkpoint=answer_pipeline stage=remote_llm_completion status=failed exception_type=%s",
+                type(exc).__name__,
+            )
+            raise
+        logger.info(
+            "checkpoint=answer_pipeline stage=remote_llm_completion status=completed response_chars=%s",
+            len(completion.content),
         )
+
+        logger.info("checkpoint=answer_pipeline stage=validate_llm_response status=started")
+        try:
+            answer, citation_labels, uncertainty, conflicts = _parse_model_answer(
+                completion.content,
+                set(evidence_by_label),
+            )
+        except Exception as exc:
+            logger.error(
+                "checkpoint=answer_pipeline stage=validate_llm_response status=failed exception_type=%s",
+                type(exc).__name__,
+            )
+            raise
+        logger.info("checkpoint=answer_pipeline stage=validate_llm_response status=completed")
         citations = tuple(
             _citation(label, evidence_by_label[label]) for label in citation_labels
         )
@@ -332,6 +386,10 @@ class AnswerGenerationService:
             )
         if conflicts:
             warnings.append("the generated response reports conflicting retrieved accounts")
+        logger.info(
+            "checkpoint=answer_pipeline stage=build_answer status=completed citations=%s",
+            len(citations),
+        )
         return AnswerResponse(
             original_question=original_question,
             answer=answer,

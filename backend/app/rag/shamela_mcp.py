@@ -36,6 +36,10 @@ class ShamelaMCPError(RetrievalError):
     """Safe, credential-free MCP connection or retrieval failure."""
 
 
+class _SessionExpired(ShamelaMCPError):
+    """The server no longer recognizes this client's session."""
+
+
 @dataclass(frozen=True)
 class ShamelaMCPConfig:
     endpoint: str = DEFAULT_ENDPOINT
@@ -128,6 +132,8 @@ class ShamelaMCPClient:
             raise ShamelaMCPError("Shamela MCP response exceeded the configured size limit")
         if response.status_code == 202 and notification:
             return None
+        if response.status_code == 404 and "Mcp-Session-Id" in headers:
+            raise _SessionExpired("Shamela MCP session expired")
         if response.status_code < 200 or response.status_code >= 300:
             raise ShamelaMCPError(f"Shamela MCP returned HTTP {response.status_code}")
         session_id = response.headers.get("Mcp-Session-Id")
@@ -138,19 +144,23 @@ class ShamelaMCPClient:
         content_type = response.headers.get("content-type", "").lower()
         try:
             if "text/event-stream" in content_type:
-                data_lines = [
-                    line[5:].strip()
-                    for line in response.text.splitlines()
-                    if line.startswith("data:")
-                ]
-                if not data_lines:
-                    raise ValueError("missing SSE data")
-                return json.loads(data_lines[-1])
+                return _sse_message(response.text, payload.get("id"))
             return response.json()
         except (ValueError, json.JSONDecodeError):
             raise ShamelaMCPError("Shamela MCP returned an invalid JSON-RPC response") from None
 
     def _rpc(self, method: str, params: Mapping[str, Any] | None = None) -> Any:
+        try:
+            return self._rpc_once(method, params)
+        except _SessionExpired:
+            # Streamable HTTP: a 404 for a known session means start a new one.
+            self._session_id = None
+            self._initialized = False
+            self._tools = None
+            self.initialize()
+            return self._rpc_once(method, params)
+
+    def _rpc_once(self, method: str, params: Mapping[str, Any] | None = None) -> Any:
         request_id = self._next_id()
         payload: dict[str, Any] = {
             "jsonrpc": "2.0",
@@ -222,6 +232,28 @@ class ShamelaMCPClient:
         if isinstance(result, dict) and result.get("isError"):
             raise ShamelaMCPError("Shamela MCP tool reported an error")
         return result
+
+
+def _sse_message(body: str, request_id: Any) -> Any:
+    """Return the event answering request_id, else the last event."""
+    messages: list[Any] = []
+    data: list[str] = []
+    for line in [*body.split("\n"), ""]:
+        line = line.rstrip("\r")
+        if line.startswith("data:"):
+            data.append(line[5:].removeprefix(" "))
+        elif not line and data:
+            messages.append(json.loads("\n".join(data)))
+            data = []
+    if not messages:
+        raise ValueError("missing SSE data")
+    return next(
+        (
+            item for item in messages
+            if isinstance(item, dict) and "method" not in item and item.get("id") == request_id
+        ),
+        messages[-1],
+    )
 
 
 def _tool_text(tool: Mapping[str, Any]) -> str:

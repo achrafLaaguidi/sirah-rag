@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import errno
+import logging
+from http.client import HTTPException
 import json
 import math
 import os
@@ -13,6 +15,9 @@ from typing import Any, Mapping, Sequence
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
+
+
+logger = logging.getLogger(__name__)
 
 
 class LLMClientError(RuntimeError):
@@ -164,12 +169,39 @@ class RemoteLLMClient:
             },
             method="POST",
         )
+        host = urlsplit(self.config.api_url).hostname or "unknown"
         for attempt in range(self.config.max_retries + 1):
+            logger.info(
+                "checkpoint=remote_llm_http stage=request status=started host=%s model=%s attempt=%s",
+                host,
+                self.config.model,
+                attempt + 1,
+            )
             try:
                 with urlopen(request, timeout=self.config.timeout) as response:
                     response_body = response.read()
-                return self._parse_response(response_body)
+                    http_status = getattr(response, "status", None)
+                logger.info(
+                    "checkpoint=remote_llm_http stage=response status=received http_status=%s bytes=%s",
+                    http_status,
+                    len(response_body),
+                )
+                try:
+                    completion = self._parse_response(response_body)
+                except LLMClientError as exc:
+                    logger.error(
+                        "checkpoint=remote_llm_http stage=parse_response status=failed exception_type=%s",
+                        type(exc).__name__,
+                    )
+                    raise
+                logger.info("checkpoint=remote_llm_http stage=parse_response status=completed")
+                return completion
             except HTTPError as exc:
+                logger.warning(
+                    "checkpoint=remote_llm_http stage=request status=http_error http_status=%s attempt=%s",
+                    exc.code,
+                    attempt + 1,
+                )
                 exc.close()
                 if exc.code not in self._TRANSIENT_HTTP_STATUSES:
                     raise LLMClientError(f"remote LLM returned HTTP {exc.code}") from None
@@ -183,8 +215,13 @@ class RemoteLLMClient:
                         f"remote LLM transient HTTP failure after {attempt + 1} attempts "
                         f"(status {exc.code})"
                     ) from None
-            except (OSError, URLError) as exc:
+            except (OSError, URLError, HTTPException) as exc:
                 reason = exc.reason if isinstance(exc, URLError) else exc
+                logger.warning(
+                    "checkpoint=remote_llm_http stage=request status=transport_error exception_type=%s attempt=%s",
+                    type(reason).__name__,
+                    attempt + 1,
+                )
                 if not _is_transient_transport_failure(reason):
                     raise LLMClientError("remote LLM connection failure") from None
                 if attempt >= self.config.max_retries:
@@ -230,7 +267,7 @@ class RemoteLLMClient:
 
 
 def _is_transient_transport_failure(reason: Any) -> bool:
-    if isinstance(reason, (TimeoutError, ConnectionError, socket.gaierror)):
+    if isinstance(reason, (TimeoutError, ConnectionError, socket.gaierror, HTTPException)):
         return True
     return isinstance(reason, OSError) and reason.errno in {
         errno.ECONNRESET,

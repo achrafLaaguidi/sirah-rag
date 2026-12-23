@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from threading import Lock
+from time import monotonic
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -60,20 +61,43 @@ async def chat(
             detail="Conversation not found.",
         )
     language = payload.language or request.app.state.api_settings.default_language
+    logger.info(
+        "checkpoint=chat_api stage=request_received status=completed language=%s top_k=%s question_chars=%s",
+        language,
+        payload.top_k,
+        len(payload.question),
+    )
+
+    timeout = request.app.state.api_settings.request_timeout_seconds
+    deadline = monotonic() + timeout
 
     def run_answer():
         lock: Lock = request.app.state.answer_request_lock
-        with lock:
-            return service.answer_question(
+        # Do not run a queued request whose client has already received a 504.
+        logger.info("checkpoint=chat_api stage=answer_lock status=waiting")
+        if not lock.acquire(timeout=max(0.0, deadline - monotonic())):
+            logger.warning("checkpoint=chat_api stage=answer_lock status=timeout")
+            raise TimeoutError
+        try:
+            logger.info("checkpoint=chat_api stage=answer_lock status=acquired")
+            if monotonic() >= deadline:
+                logger.warning("checkpoint=chat_api stage=answer_execution status=skipped reason=deadline_expired")
+                raise TimeoutError
+            logger.info("checkpoint=chat_api stage=answer_execution status=started")
+            answer = service.answer_question(
                 payload.question,
                 top_k=payload.top_k,
                 language=language,
             )
+            logger.info("checkpoint=chat_api stage=answer_execution status=completed")
+            return answer
+        finally:
+            lock.release()
 
     try:
         answer = await asyncio.wait_for(
             asyncio.to_thread(run_answer),
-            timeout=request.app.state.api_settings.request_timeout_seconds,
+            timeout=timeout,
         )
     except (TimeoutError, LLMClientTimeoutError):
         raise HTTPException(
@@ -134,6 +158,12 @@ async def chat(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Conversation not found.",
             )
+        logger.info(
+            "checkpoint=chat_api stage=response_built status=completed citations=%s evidence_count=%s answer_chars=%s",
+            len(citations),
+            len(answer.evidence),
+            len(answer.answer),
+        )
         return response
     except HTTPException:
         raise

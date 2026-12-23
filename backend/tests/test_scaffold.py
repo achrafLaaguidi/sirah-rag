@@ -58,6 +58,7 @@ class ScaffoldTests(unittest.TestCase):
                 "fastapi>=0.115,<1",
                 "uvicorn>=0.30,<1",
                 "httpx>=0.27,<1",
+                "python-dotenv>=1,<2",
             ],
         )
 

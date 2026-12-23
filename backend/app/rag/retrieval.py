@@ -287,7 +287,11 @@ class RetrievalService:
         source_ids, qdrant_filters = parsed_filters.to_qdrant()
         vectors = self.embedding_service.embed(normalized_queries)
         dimensions = validate_embeddings(vectors, expected_count=len(queries))
-        self.vector_store.initialize(dimensions)
+        try:
+            self.vector_store.initialize(dimensions)
+        except ValueError as exc:
+            # A server configuration fault, not an invalid question.
+            raise RetrievalError(str(exc)) from exc
         candidate_limit = min(
             self.max_candidates,
             max(top_k, top_k * self.candidate_multiplier),
