@@ -489,6 +489,14 @@ class ShamelaMCPRetriever:
         for original_record in records:
             if not isinstance(original_record, dict):
                 continue
+            initial_text = _as_text(_first(
+                original_record, "arabic", "text", "page_text", "passage", "snippet", "excerpt", "content", "preview", "body"
+            ))
+            initial_title = _as_text(_first(
+                original_record, "book", "book_title", "bookTitle", "book_name", "title", "name"
+            ))
+            if not initial_text or not initial_title:
+                continue
             record, open_status = _opened_page_record(self.client, tools, original_record)
             open_statuses.append(open_status)
             text = _as_text(_first(
